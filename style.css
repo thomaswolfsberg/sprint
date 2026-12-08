@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #111; color: #eee; padding-bottom: env(safe-area-inset-bottom); }
+header { display: flex; align-items: baseline; gap: .5rem; padding: calc(env(safe-area-inset-top) + .5rem) 1rem .5rem; }
+h1 { margin: 0; font-size: 1.4rem; }
+.version { color: #888; font-size: .8rem; }
+nav { display: flex; border-bottom: 1px solid #333; }
+nav button { flex: 1; background: none; border: none; color: #aaa; padding: .8rem; font-size: 1rem; }
+nav button.aktiv { color: #fff; border-bottom: 3px solid #e33; }
+main { padding: 1rem; }
+.fane { display: none; }
+.fane.aktiv { display: block; }
+label { display: block; margin: .6rem 0; font-size: .9rem; color: #bbb; }
+input, select { display: block; width: 100%; margin-top: .25rem; padding: .6rem; font-size: 1.1rem; background: #222; color: #fff; border: 1px solid #444; border-radius: 6px; }
+.raekke { display: flex; gap: .5rem; }
+.raekke label { flex: 1; }
+fieldset { border: 1px solid #333; border-radius: 6px; margin: .6rem 0; }
+.mellemtid { display: flex; gap: .5rem; align-items: flex-end; }
+.mellemtid label { flex: 1; }
+button { padding: .7rem 1rem; font-size: 1rem; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #fff; }
+button:disabled { opacity: .4; }
+button.primaer { background: #e33; border-color: #e33; width: 100%; margin-top: .6rem; }
+.knapper { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0; }
+.kamera { position: relative; background: #000; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; }
+.kamera video { width: 100%; height: 100%; object-fit: cover; }
+.streg { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #e33; }
+.status { color: #ccc; min-height: 1.2em; }
+.resultat { font-size: 2rem; font-weight: bold; }
+.fejl { color: #f77; }
+.hjaelp { color: #999; font-size: .9rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #333; vertical-align: top; }

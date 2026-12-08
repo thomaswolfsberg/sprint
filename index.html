@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sprint</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sprint">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sprint</h1>
+    <span id="version" class="version">0.1.1</span>
+  </header>
+
+  <nav>
+    <button data-fane="solo" class="aktiv">Solo</button>
+    <button data-fane="indtast">Indtast</button>
+    <button data-fane="pas">Passet</button>
+  </nav>
+
+  <main>
+    <!-- Solotidtagning -->
+    <section id="fane-solo" class="fane aktiv">
+      <p class="hjaelp">Stil telefonen ved siden af banen ud for mållinjen, så kameraet ser hen over banen, og den røde streg ligger på mållinjen. Tryk på Start, og gå til start. En kort, dyb tone lyder 3 sekunder før start. Når den høje tone lyder, starter tiden. Tiden stopper, når du passerer stregen.</p>
+      <label>Distance (m)<input id="solo-distance" inputmode="decimal" autocomplete="off"></label>
+      <label>Starttype<select id="solo-starttype"></select></label>
+      <div class="raekke">
+        <label>Pause før løbet, min<input id="solo-pause-min" inputmode="numeric" value="0"></label>
+        <label>sek<input id="solo-pause-sek" inputmode="numeric" value="0"></label>
+      </div>
+      <label>Tid til at komme på plads (sek)<input id="solo-forsinkelse" inputmode="numeric" value="30"></label>
+      <div class="kamera">
+        <video id="video" playsinline muted></video>
+        <div class="streg"></div>
+      </div>
+      <div class="knapper">
+        <button id="solo-kamera">Tænd kamera</button>
+        <button id="solo-start" disabled>Start</button>
+        <button id="solo-afbryd" disabled>Afbryd</button>
+      </div>
+      <p id="solo-status" class="status"></p>
+      <p id="solo-resultat" class="resultat"></p>
+      <ul id="solo-fejl" class="fejl"></ul>
+    </section>
+
+    <!-- Manuel indtastning -->
+    <section id="fane-indtast" class="fane">
+      <label>Distance (m)<input id="ind-distance" inputmode="decimal" autocomplete="off"></label>
+      <label>Samlet tid (s)<input id="ind-tid" inputmode="decimal" autocomplete="off"></label>
+      <fieldset>
+        <legend>Mellemtider</legend>
+        <div id="ind-mellemtider"></div>
+        <button id="ind-tilfoej-mellemtid" type="button">Tilføj mellemtid</button>
+      </fieldset>
+      <label>Starttype<select id="ind-starttype"></select></label>
+      <div class="raekke">
+        <label>Pause før løbet, min<input id="ind-pause-min" inputmode="numeric" value="0"></label>
+        <label>sek<input id="ind-pause-sek" inputmode="numeric" value="0"></label>
+      </div>
+      <button id="ind-gem" class="primaer">Gem løb</button>
+      <p id="ind-besked" class="status"></p>
+      <ul id="ind-fejl" class="fejl"></ul>
+    </section>
+
+    <!-- Passets løb -->
+    <section id="fane-pas" class="fane">
+      <p id="pas-info"></p>
+      <div id="pas-liste"></div>
+      <button id="pas-nyt">Nyt pas</button>
+    </section>
+  </main>
+
+  <script src="logik.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

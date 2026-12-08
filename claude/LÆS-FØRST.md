@@ -1,0 +1,34 @@
+# Læs først: Sprint
+
+App til sprinttræning: tidtagning, træningsplanlægning og logbog, bygget i trin. Første trin er tidtagning. Appen er en webapp, der lægges på hjemmeskærmen (iPhone og Android) og ligger på GitHub Pages i det offentlige repository "sprint". Data gemmes lokalt på telefonen (localStorage, nøgle `sprint.data`). Backup: ikke aftalt endnu.
+
+## De vigtigste regler
+(Se skill'en "kontrolleret-aendring".)
+- Ét spørgsmål ad gangen til Thomas.
+- Versionen står i `index.html` og i cache-navnet i `sw.js`.
+
+## Filer (den fulde liste – lige nu 14 filer)
+- `index.html` – siden med de tre faner.
+- `style.css` – udseende.
+- `logik.js` – beregninger, kontrol, lagring, målpassage.
+- `app.js` – brugerflade, kamera, lyd og tidtagning.
+- `manifest.webmanifest` – gør det muligt at lægge appen på hjemmeskærmen.
+- `sw.js` – offline-cache.
+- `icon-192.png`, `icon-512.png` – ikoner (binære; SHA-256 i changelog/aflevering).
+- `test/logik.test.js` – logiktest.
+- `test/e2e.js` – browsertest med falsk kamera.
+- `test/lav-testvideo.py` – laver testvideoen til browsertesten.
+- `claude/LÆS-FØRST.md` – denne fil.
+- `claude/rettelser.md` – ventende og senest lavede rettelser.
+- `claude/changelog.md` – changelog.
+Kommer der en fil til eller fra, opdateres listen i samme omgang.
+
+## Test
+1. `node test/logik.test.js`
+2. `python3 test/lav-testvideo.py /tmp/testvideo.y4m`, start en lokal webserver i mappen, og kør `node test/e2e.js http://localhost:<port>/ /tmp/testvideo.y4m` (kræver Playwright og Chrome).
+
+## Upload (Thomas' trin)
+Ikke aftalt endnu.
+
+## Datamodel i korte træk
+`{ version: 1, pas: [ { id, start, loeb: [ { id, tidspunkt, distance, tid, mellemtider: [ { distance, tid } ], starttype, pauseSek } ] } ] }`
