@@ -67,7 +67,10 @@ const assert = require('assert');
   assert.ok((await s.textContent('#st-fejl')).includes('Hældning')); ok('bakkesprint uden hældning afvises: ' + await s.textContent('#st-fejl'));
   // Vaterpas uden målinger
   assert.strictEqual(await s.isVisible('#st-vaterpas'), false); ok('vaterpasset er skjult før måling');
+  assert.strictEqual(await s.isVisible('#st-brug'), false); ok('Brug er skjult, når der ikke måles');
+  assert.strictEqual(await s.$$eval('.knapper #st-maal ~ button', e => e.length), 0); ok('Brug står ikke længere ved Mål hældning');
   await s.click('#st-maal'); await s.waitForTimeout(100);
+  assert.strictEqual(await s.isVisible('#st-brug'), true); assert.strictEqual(await s.isDisabled('#st-brug'), true); ok('Brug vises ved måling, men er låst indtil første måling');
   assert.strictEqual(await s.isVisible('#st-vaterpas'), true); assert.strictEqual(await s.isVisible('#vp-boble'), false); ok('vaterpasset vises ved Mål hældning (boblen først ved første måling)');
   await s.waitForTimeout(3200);
   assert.strictEqual(await s.isVisible('#st-vaterpas'), false); ok('vaterpasset skjules, når der ingen målinger kommer');
@@ -87,6 +90,11 @@ const assert = require('assert');
   const sideMidt = await s.evaluate(() => document.documentElement.clientWidth / 2);
   assert.ok(Math.abs((talGeo.r.left + talGeo.r.right) / 2 - sideMidt) < 1, JSON.stringify(talGeo.r)); ok('røret står stadig midt på skærmen');
   assert.ok(talGeo.t.height > talGeo.t.width * 3); assert.strictEqual(talGeo.wm, 'vertical-rl'); assert.strictEqual(talGeo.tf, 'matrix(-1, 0, 0, -1, 0, 0)'); ok('tallet løber langs røret, drejet så det læses nedefra og op (fra højre side): ' + Math.round(talGeo.t.width) + ' x ' + Math.round(talGeo.t.height) + ' px');
+  const brugGeo = await s.evaluate(() => { const b = document.getElementById('st-brug'); const cs = getComputedStyle(b); return { b: b.getBoundingClientRect(), wm: cs.writingMode, tf: cs.transform, dis: b.disabled, vw: document.documentElement.clientWidth }; });
+  assert.strictEqual(brugGeo.dis, false); ok('Brug kan trykkes efter første måling');
+  assert.ok(brugGeo.b.left >= talGeo.t.right && brugGeo.b.right <= brugGeo.vw, JSON.stringify(brugGeo)); ok('Brug står lige til højre for tallet og inden for skærmen');
+  assert.strictEqual(Math.round(brugGeo.b.height), Math.round(talGeo.r.height)); assert.strictEqual(Math.round(brugGeo.b.top), Math.round(talGeo.r.top)); ok('Brug er lige så lang som røret: ' + Math.round(brugGeo.b.height) + ' px');
+  assert.strictEqual(brugGeo.wm, 'vertical-rl'); assert.strictEqual(brugGeo.tf, 'matrix(-1, 0, 0, -1, 0, 0)'); ok('Brug er drejet som tallet');
   // Boblen: gennemsnit med fortegn (4,8+5,2-4,9+5,1+5,0)/5 = 3,04° -> 150 - 3,04*6,5 = 130,24 px (mod toppen = højeste ende)
   const vpGeo = async () => s.evaluate(() => { const r = document.getElementById('vp-roer').getBoundingClientRect(); const b = document.getElementById('vp-boble').getBoundingClientRect(); return { roer: r, midt: b.top + b.height / 2 - r.top - 2 }; });
   await s.waitForTimeout(300);
@@ -265,7 +273,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.3.1')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.3.2')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

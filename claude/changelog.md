@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.2 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Knappen hvor man fastlåser målingen skal også følge tallenes retning. Ellers er den svær at ramme."
+- "Ja, byg 0.3.2" til de fem punkter:
+  1. "Brug" flyttes fra rækken ved "Mål hældning" og står i stedet lige til højre for tallet, langs den grønne stang.
+  2. Knappen er drejet på samme måde som tallet, så du kan læse den fra telefonens højre side.
+  3. Knappen er lige så lang som stangen, så den er nem at ramme.
+  4. Den vises kun, mens du måler, og kan først trykkes, når den første måling er kommet. Når du trykker på den, gemmes hældningen som nu, og stangen, tallet og knappen forsvinder.
+  5. "Mål hældning" bliver stående, hvor den står nu. Resten er uændret.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: "Brug" fjernet fra knaprækken og lagt i vaterpasset lige efter tallet (ny boks `vp-side`). Version 0.3.2.
+- `style.css`: `vp-side` holder tal og knap til højre for røret; tallet står samme sted som før. `vp-brug` er 300 px høj og drejet som tallet.
+- `sw.js`: cache `sprint-0.3.2`.
+- `app.js`: uændret.
+- `test/e2e.js`: 7 nye test af knappens plads, længde, drejning og låsning; versionen i cachetesten er 0.3.2.
+
+**Ikke bestilt:** (tom)
+
+**Test:** logik 45 bestået, ende-til-ende 94 OK, opdatering bestået.
+
+**Uafhængig kontrol:** Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen. Knappen kan være på en 360 px bred skærm (højre kant ca. x = 295).
+
 ## 0.3.1 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

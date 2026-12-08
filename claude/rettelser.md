@@ -7,6 +7,12 @@
 (ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
 
 ## Senest lavet
+- **Version 0.3.2** (2026-12-08): **Brug-knappen følger tallene**. Thomas: "Knappen hvor man fastlåser målingen skal også følge tallenes retning. Ellers er den svær at ramme." Thomas valgte "Ja, byg 0.3.2":
+  1. "Brug" flyttes fra rækken ved "Mål hældning" og står i stedet lige til højre for tallet, langs den grønne stang.
+  2. Knappen er drejet på samme måde som tallet, så du kan læse den fra telefonens højre side.
+  3. Knappen er lige så lang som stangen, så den er nem at ramme.
+  4. Den vises kun, mens du måler, og kan først trykkes, når den første måling er kommet. Når du trykker på den, gemmes hældningen som nu, og stangen, tallet og knappen forsvinder.
+  5. "Mål hældning" bliver stående, hvor den står nu. Resten er uændret.
 - **Version 0.3.1** (2026-12-08): **Tallene følger vaterpasset**. Thomas: "Tallene kunne følge den grønne." Thomas valgte "Byg, jeg står ved højre side":
   1. Mens du måler, står "Hældning: 5,1° (8,9 %)" lige ved siden af den grønne stang og ikke under den.
   2. Teksten er drejet 90° og løber langs stangen, så du kan læse den lige på, når du står ved siden af telefonen (højre side).
