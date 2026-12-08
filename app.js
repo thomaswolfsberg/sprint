@@ -124,7 +124,54 @@
   laerred.width = B; laerred.height = H;
   var ktx = laerred.getContext('2d', { willReadFrequently: true });
 
-  function status(t) { $('solo-status').textContent = t; }
+  // ---- Beskeder: pop op fra toppen ----
+  // linjer: tekster; valg.fejl: røde fejltekster; valg.resultat: stor tekst øverst; valg.bliv: bliver stående, til der trykkes.
+  var BESKED_SEK = 4;
+  var besked = $('besked');
+  var beskedTimer = null;
+  var SENESTE_ANTAL = 5;
+  var seneste = []; // de seneste beskeder, nyeste først
+  function tegnBesked(linjer, valg) {
+    if (valg.resultat) {
+      var r = document.createElement('p');
+      r.className = 'resultat';
+      r.textContent = valg.resultat;
+      besked.appendChild(r);
+    }
+    var ul = document.createElement('ul');
+    if (valg.fejl) ul.className = 'fejl';
+    linjer.forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    besked.appendChild(ul);
+  }
+  function visBesked(linjer, valg) {
+    valg = valg || {};
+    seneste.unshift({ linjer: linjer, valg: valg });
+    seneste.length = Math.min(seneste.length, SENESTE_ANTAL);
+    besked.innerHTML = '';
+    tegnBesked(linjer, valg);
+    besked.classList.add('vis');
+    clearTimeout(beskedTimer);
+    if (!valg.bliv) beskedTimer = setTimeout(skjulBesked, BESKED_SEK * 1000);
+  }
+  function skjulBesked() {
+    clearTimeout(beskedTimer);
+    besked.classList.remove('vis');
+  }
+  besked.addEventListener('click', skjulBesked);
+  // Tryk på bjælken: de seneste beskeder glider ned igen (nyeste øverst) og forsvinder efter samme tid.
+  $('besked-bjaelke').addEventListener('click', function () {
+    if (!seneste.length) return;
+    besked.innerHTML = '';
+    seneste.forEach(function (b) { tegnBesked(b.linjer, b.valg); });
+    besked.classList.add('vis');
+    clearTimeout(beskedTimer);
+    beskedTimer = setTimeout(skjulBesked, BESKED_SEK * 1000);
+  });
+  function startTekst(t) { $('solo-start').textContent = t; }
 
   // ---- Hold skærmen tændt under solotidtagning ----
   var skaermLaas = null;
@@ -165,9 +212,9 @@
       .then(function () {
         $('solo-start').disabled = false;
         var fr = stroem.getVideoTracks()[0].getSettings().frameRate;
-        status('Kameraet er tændt' + (fr ? ' (' + Math.round(fr) + ' billeder/s)' : '') + '.');
+        visBesked(['Kameraet er tændt' + (fr ? ' (' + Math.round(fr) + ' billeder/s)' : '') + '.']);
       })
-      .catch(function (e) { status('Kameraet kunne ikke tændes: ' + e.message); });
+      .catch(function (e) { visBesked(['Kameraet kunne ikke tændes: ' + e.message]); });
   });
 
   // Afspiller en tone og returnerer tidspunktet (performance.now-skala), hvor den lyder.
@@ -211,10 +258,8 @@
     var forsinkelse = L.laesTal($('solo-forsinkelse').value);
     var fejl = L.kontrollerLoeb(loeb);
     if (!(forsinkelse >= 0)) fejl.push('Tid til at komme på plads skal være 0 eller mere.');
-    visFejl('solo-fejl', fejl);
-    if (fejl.length) return;
+    if (fejl.length) { visBesked(fejl, { fejl: true }); return; }
 
-    $('solo-resultat').textContent = '';
     $('solo-start').disabled = true;
     taendSkaerm();
     // Lyden skal køre, før tonerne planlægges, ellers bliver starttidspunktet forkert.
@@ -222,7 +267,7 @@
       $('solo-afbryd').disabled = false;
       startKoersel(loeb, forsinkelse);
     }).catch(function (e) {
-      status('Lyden kunne ikke startes: ' + e.message);
+      visBesked(['Lyden kunne ikke startes: ' + e.message]);
       slipSkaerm();
       $('solo-start').disabled = false;
     });
@@ -240,8 +285,8 @@
     var nedtaelling = setInterval(function () {
       if (!k.aktiv) { clearInterval(nedtaelling); return; }
       var rest = (k.startTid - performance.now()) / 1000;
-      if (rest > 0) status('Start om ' + Math.ceil(rest) + ' s');
-      else { status('Løber …'); clearInterval(nedtaelling); }
+      if (rest > 0) startTekst('Start om ' + Math.ceil(rest) + ' s');
+      else { startTekst('Løber …'); clearInterval(nedtaelling); }
     }, 200);
 
     function billede(tidspunkt) {
@@ -255,8 +300,9 @@
           var tid = Math.round(sidenStart * 100) / 100;
           k.loeb.tid = tid;
           gemLoeb(k.loeb);
-          $('solo-resultat').textContent = L.visTal(tid, 2) + ' s · ' + L.visTal(L.hastighed(k.loeb.distance, tid), 2) + ' m/s';
-          status('Målpassage registreret. Løbet er gemt i passet.');
+          startTekst('Start');
+          visBesked(['Målpassage registreret. Løbet er gemt i passet.'],
+            { resultat: L.visTal(tid, 2) + ' s · ' + L.visTal(L.hastighed(k.loeb.distance, tid), 2) + ' m/s', bliv: true });
           slipSkaerm();
           $('solo-start').disabled = false;
           $('solo-afbryd').disabled = true;
@@ -274,7 +320,8 @@
       koersel.aktiv = false;
       koersel.oscillatorer.forEach(function (o) { try { o.stop(0); } catch (e) { /* allerede stoppet */ } });
     }
-    status('Afbrudt. Løbet er ikke gemt.');
+    startTekst('Start');
+    visBesked(['Afbrudt. Løbet er ikke gemt.']);
     slipSkaerm();
     $('solo-start').disabled = false;
     $('solo-afbryd').disabled = true;

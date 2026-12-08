@@ -44,12 +44,28 @@ const assert = require('assert');
   assert.deepStrictEqual(soloTyper, ['Blokstart', 'Trepunktsstart', 'Stående start']); ok('Solo har ikke flyvende start: ' + soloTyper.join(', '));
   const indTyper = await s.$$eval('#ind-starttype option', o => o.map(x => x.value).filter(Boolean));
   assert.strictEqual(indTyper.length, 4); ok('Indtast har stadig alle fire starttyper');
-  // Kamerabilledet står under knapperne og beskederne, så beskederne står lige under Start
-  const raekkefoelge = await s.$$eval('#fane-solo .knapper, #solo-status, #solo-resultat, #solo-fejl, #fane-solo .kamera', e => e.map(x => x.id || x.className));
-  assert.deepStrictEqual(raekkefoelge, ['knapper', 'solo-status', 'solo-resultat', 'solo-fejl', 'kamera']); ok('kamerabilledet står under knapperne og beskederne');
+  // Kamerabilledet står over knapperne, og der er ingen tekst under knapperne
+  const raekkefoelge = await s.$$eval('#fane-solo .kamera, #fane-solo .knapper', e => e.map(x => x.className));
+  assert.deepStrictEqual(raekkefoelge, ['kamera', 'knapper']); ok('kamerabilledet står over knapperne');
+  assert.strictEqual(await s.$$eval('#solo-status, #solo-resultat, #solo-fejl', e => e.length), 0); ok('ingen tekst under knapperne');
+  const vises = () => s.evaluate(() => document.getElementById('besked').classList.contains('vis'));
+  assert.strictEqual(await vises(), false); ok('ingen pop op ved start af appen');
   await s.click('#solo-kamera');
   await s.waitForFunction(() => !document.getElementById('solo-start').disabled, null, { timeout: 10000 });
-  ok('kamera tændt: ' + await s.textContent('#solo-status'));
+  assert.ok(await vises()); assert.ok((await s.textContent('#besked')).startsWith('Kameraet er tændt')); ok('pop op: ' + await s.textContent('#besked'));
+  // Fejl ved Start som pop op, der forsvinder efter 4 s
+  await s.click('#solo-start');
+  assert.ok(await vises());
+  assert.deepStrictEqual(await s.$$eval('#besked ul.fejl li', e => e.map(x => x.textContent)), ['Distance skal være større end 0.', 'Vælg en starttype.']);
+  ok('fejl ved Start som rød pop op: ' + await s.$$eval('#besked li', e => e.map(x => x.textContent).join(' ')));
+  assert.strictEqual(await s.textContent('#solo-start'), 'Start'); ok('Start-knappen er uændret ved fejl');
+  await s.waitForTimeout(3500); assert.ok(await vises()); ok('pop op står stadig efter 3,5 s');
+  await s.waitForTimeout(1000); assert.strictEqual(await vises(), false); ok('pop op forsvundet efter 4,5 s');
+  await s.click('#besked-bjaelke');
+  assert.ok(await vises());
+  assert.deepStrictEqual(await s.$$eval('#besked li', e => e.map(x => x.textContent.split(' (')[0])), ['Distance skal være større end 0.', 'Vælg en starttype.', 'Kameraet er tændt']);
+  ok('tryk på bjælken viser de seneste beskeder igen, nyeste øverst');
+  await s.click('#besked'); assert.strictEqual(await vises(), false); ok('tryk på pop op lukker den');
   assert.strictEqual(await s.evaluate(() => navigator.audioSession.type), 'playback'); ok('lyden afspilles som medielyd (playback)');
   // Registrér kald til skærmlåsen
   await s.evaluate(() => {
@@ -58,11 +74,21 @@ const assert = require('assert');
   });
   await s.fill('#solo-distance', '20'); await s.selectOption('#solo-starttype', 'Stående start');
   await s.fill('#solo-forsinkelse', '0');
+  await s.evaluate(() => {
+    window.__knap = [];
+    new MutationObserver(() => window.__knap.push(document.getElementById('solo-start').textContent))
+      .observe(document.getElementById('solo-start'), { childList: true, characterData: true, subtree: true });
+  });
   await s.click('#solo-start');
-  await s.waitForFunction(() => document.getElementById('solo-resultat').textContent !== '', null, { timeout: 15000 });
-  const res = await s.textContent('#solo-resultat');
+  await s.waitForFunction(() => document.querySelector('#besked .resultat'), null, { timeout: 15000 });
+  const res = await s.textContent('#besked .resultat');
   const tid = Number(res.split(' s')[0].replace(',', '.'));
   assert.ok(tid >= 1.0 && tid <= 7.5, 'tid uden for forventet interval: ' + tid); ok('målpassage registreret: ' + res);
+  assert.strictEqual(await s.$eval('#besked li', e => e.textContent), 'Målpassage registreret. Løbet er gemt i passet.'); ok('resultatet vises som pop op med besked om, at løbet er gemt');
+  const knap = await s.evaluate(() => window.__knap);
+  assert.ok(knap.includes('Løber …') && knap[knap.length - 1] === 'Start', JSON.stringify(knap)); ok('Start-knappen viste "Løber …" og derefter "Start"');
+  await s.waitForTimeout(4500); assert.ok(await vises()); ok('resultatet står stadig efter 4,5 s');
+  await s.click('#besked'); assert.strictEqual(await vises(), false); ok('resultatet lukkes ved tryk');
   assert.deepStrictEqual(await s.evaluate(() => window.__laas), ['taendt', 'sluppet']); ok('skærmen holdt tændt fra Start og sluppet ved målpassage');
 
   await s.click('nav button[data-fane="pas"]');
@@ -82,9 +108,13 @@ const assert = require('assert');
     window.__laas = [];
     navigator.wakeLock.request = () => { window.__laas.push('taendt'); return Promise.resolve({ release: () => window.__laas.push('sluppet') }); };
   });
-  await s.click('#solo-start'); await s.waitForTimeout(500); await s.click('#solo-afbryd');
+  await s.click('#solo-start'); await s.waitForTimeout(500);
+  assert.strictEqual(await s.textContent('#solo-start'), 'Start om 30 s'); ok('nedtælling i Start-knappen: ' + await s.textContent('#solo-start'));
+  await s.click('#solo-afbryd');
+  assert.strictEqual(await s.textContent('#solo-start'), 'Start'); ok('Start-knappen viser "Start" efter afbrydelse');
   assert.deepStrictEqual(await s.evaluate(() => window.__laas), ['taendt', 'sluppet']); ok('skærmen sluppet ved afbrydelse');
-  assert.strictEqual(await s.textContent('#solo-status'), 'Afbrudt. Løbet er ikke gemt.'); ok('afbryd virker, intet gemt');
+  assert.ok(await vises()); assert.strictEqual(await s.textContent('#besked'), 'Afbrudt. Løbet er ikke gemt.'); ok('afbryd virker, pop op: ' + await s.textContent('#besked'));
+  await s.click('#besked');
   await s.click('nav button[data-fane="pas"]');
   assert.strictEqual((await s.$$('#pas-liste tbody tr')).length, 2); ok('stadig 2 løb efter afbrydelse');
 
@@ -92,9 +122,23 @@ const assert = require('assert');
   await s.click('#pas-nyt');
   assert.strictEqual(await s.textContent('#pas-info'), 'Ingen løb i passet endnu.'); ok('nyt pas starter tomt');
 
+  // Fejl ved kamera og lyd vises som pop op
+  await s.click('nav button[data-fane="solo"]');
+  await s.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('testfejl')); });
+  await s.click('#solo-kamera');
+  await s.waitForFunction(() => document.getElementById('besked').classList.contains('vis'));
+  assert.strictEqual(await s.textContent('#besked'), 'Kameraet kunne ikke tændes: testfejl'); ok('pop op: ' + await s.textContent('#besked'));
+  await s.click('#besked');
+  await s.evaluate(() => { (window.AudioContext || window.webkitAudioContext).prototype.resume = () => Promise.reject(new Error('testfejl')); document.getElementById('solo-start').disabled = false; });
+  await s.click('#solo-start');
+  await s.waitForFunction(() => document.getElementById('besked').textContent.startsWith('Lyden'));
+  assert.strictEqual(await s.textContent('#besked'), 'Lyden kunne ikke startes: testfejl'); ok('pop op: ' + await s.textContent('#besked'));
+  assert.strictEqual(await s.textContent('#solo-start'), 'Start'); ok('Start-knappen viser "Start" efter lydfejl');
+  await s.click('#besked');
+
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.2')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.1.3')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

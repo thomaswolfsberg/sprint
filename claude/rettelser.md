@@ -4,6 +4,13 @@
 (ingen)
 
 ## Senest lavet
+- **Version 0.1.3** (2026-12-08): **Beskeder under Solo som pop op** (2026-12-08). Thomas om 0.1.2: "Men jeg er ikke udpræget fan af at billedet fra kameraet bliver overskrevet af beskeder og derfor bliver mindre." Thomas: "Hvad med en slags pulldown menu med beseder? Sådan at når beskeden kommer står den kortvarigt som en slags pop up besked hvor pull down menuen kort viser sig selv i toppen af skærmen?" Thomas valgte "Ja, byg 0.1.3" til kravene:
+  1. Kamerabilledet flyttes tilbage over knapperne, som i 0.1.1.
+  2. Beskeder vises som en pop op, der glider ned fra toppen af skærmen, står i 4 sekunder og glider op igen. Det gælder fejl ved Start (fx "Vælg en starttype"), "Kameraet er tændt", "Kameraet kunne ikke tændes …", "Lyden kunne ikke startes …" og "Afbrudt. Løbet er ikke gemt."
+  3. Øverst på skærmen er der en smal bjælke. Trykker du på den, glider de seneste beskeder ned igen.
+  4. Nedtællingen står i Start-knappen: "Start om 30 s", derefter "Løber …" og til sidst "Start" igen.
+  5. Resultatet (tid og m/s, og at løbet er gemt) kommer som pop op fra toppen og bliver stående, til du trykker på det.
+  6. Teksten under knapperne forsvinder, fordi alt nu vises i pop op eller i knappen.
 - **Version 0.1.2** (2026-12-08): kamerabilledet flyttet ned under knapperne og beskederne. **Start under Solo ser ud til ikke at virke** (2026-12-08). Thomas: "Så vidt jeg kan se sker der ikke noget når jeg trykker på start under solo med kameraet tændt." Fundet: appens beskeder (status og røde fejltekster) står under kamerabilledet og havner under skærmkanten på telefonen. Thomas valgte: "Ja, lav version 0.1.2" til spørgsmålet "Skal jeg flytte kamerabilledet ned under knapperne og beskederne?". Aftalt: Kun kamerabilledet flyttes, så det står under knapperne og beskederne. Intet andet ændres.
 - **Version 0.1.1** (2026-12-07): tre rettelser af solotidtagningen:
   - **Fjern "Flyvende start" under Solo** (2026-12-07). Thomas valgte: "Fjern den under Solo". Aftalt: Under Solo kan kun blokstart, trepunktsstart og stående start vælges. Under Indtast er alle fire starttyper der stadig.

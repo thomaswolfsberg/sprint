@@ -14,9 +14,12 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Beskeder under Solo: pop op fra toppen og bjælke, der viser de seneste beskeder igen -->
+  <div id="besked-bjaelke" class="besked-bjaelke" role="button" aria-label="Vis seneste beskeder"></div>
+  <div id="besked" class="besked" aria-live="polite"></div>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.1.2</span>
+    <span id="version" class="version">0.1.3</span>
   </header>
 
   <nav>
@@ -36,17 +39,14 @@
         <label>sek<input id="solo-pause-sek" inputmode="numeric" value="0"></label>
       </div>
       <label>Tid til at komme på plads (sek)<input id="solo-forsinkelse" inputmode="numeric" value="30"></label>
+      <div class="kamera">
+        <video id="video" playsinline muted></video>
+        <div class="streg"></div>
+      </div>
       <div class="knapper">
         <button id="solo-kamera">Tænd kamera</button>
         <button id="solo-start" disabled>Start</button>
         <button id="solo-afbryd" disabled>Afbryd</button>
-      </div>
-      <p id="solo-status" class="status"></p>
-      <p id="solo-resultat" class="resultat"></p>
-      <ul id="solo-fejl" class="fejl"></ul>
-      <div class="kamera">
-        <video id="video" playsinline muted></video>
-        <div class="streg"></div>
       </div>
     </section>
 

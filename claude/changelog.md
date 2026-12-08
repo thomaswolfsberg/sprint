@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.3 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Men jeg er ikke udpræget fan af at billedet fra kameraet bliver overskrevet af beskeder og derfor bliver mindre."
+- "Hvad med en slags pulldown menu med beseder? Sådan at når beskeden kommer står den kortvarigt som en slags pop up besked hvor pull down menuen kort viser sig selv i toppen af skærmen?"
+- "Ja, byg 0.1.3" til de seks punkter i rettelser.md.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: kamerabilledet flyttet tilbage over knapperne. Teksten under knapperne (`solo-status`, `solo-resultat`, `solo-fejl`) fjernet. Ny bjælke (`besked-bjaelke`) og pop op (`besked`) øverst. Version 0.1.3.
+- `app.js`: beskeder under Solo vises som pop op i 4 s (kamera tændt, kamera- og lydfejl, fejl ved Start, afbrudt). Resultatet vises som pop op, der bliver stående til tryk. Tryk på bjælken viser de seneste beskeder igen (op til 5, nyeste øverst). Nedtællingen står i Start-knappen ("Start om … s", "Løber …", "Start").
+- `style.css`: udseende af bjælke og pop op.
+- `sw.js`: cache `sprint-0.1.3`.
+- `test/e2e.js`: test af de seks punkter og nyt cache-navn.
+
+**Tolkning:** Bjælken og pop op'en ligger øverst på skærmen på alle tre faner, ikke kun under Solo.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest og 36 af 36 browsertest bestået (Chrome med falsk kamera). Uafhængig kontrol (to runder): fundne afvigelser rettet (rød farve på kamera- og lydfejl og rød kant på pop op fjernet; punkt 3 viser nu flere beskeder; test af kamera- og lydfejl tilføjet). Ikke testet på en rigtig telefon.
+
 ## 0.1.2 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**
