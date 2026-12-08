@@ -147,7 +147,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.4')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.1.5')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

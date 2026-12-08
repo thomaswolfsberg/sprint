@@ -1,8 +1,11 @@
-var CACHE = 'sprint-0.1.4';
+var CACHE = 'sprint-0.1.5';
 var FILER = ['./', 'index.html', 'style.css', 'logik.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILER); }));
+  // Hent filerne direkte fra serveren, ikke fra telefonens egen cache, så en ny version ikke gemmer gamle filer.
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILER.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }));
   self.skipWaiting();
 });
 

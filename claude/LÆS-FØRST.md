@@ -7,7 +7,7 @@ App til sprinttræning: tidtagning, træningsplanlægning og logbog, bygget i tr
 - Ét spørgsmål ad gangen til Thomas.
 - Versionen står i `index.html` og i cache-navnet i `sw.js`.
 
-## Filer (den fulde liste – lige nu 14 filer)
+## Filer (den fulde liste – lige nu 15 filer)
 - `index.html` – siden med de tre faner.
 - `style.css` – udseende.
 - `logik.js` – beregninger, kontrol, lagring, målpassage.
@@ -18,6 +18,7 @@ App til sprinttræning: tidtagning, træningsplanlægning og logbog, bygget i tr
 - `test/logik.test.js` – logiktest.
 - `test/e2e.js` – browsertest med falsk kamera.
 - `test/lav-testvideo.py` – laver testvideoen til browsertesten.
+- `test/opdatering.js` – test af, at en ny version gemmer de nye filer (server med Cache-Control: max-age=600 som GitHub Pages).
 - `claude/LÆS-FØRST.md` – denne fil.
 - `claude/rettelser.md` – ventende og senest lavede rettelser.
 - `claude/changelog.md` – changelog.
@@ -26,6 +27,7 @@ Kommer der en fil til eller fra, opdateres listen i samme omgang.
 ## Test
 1. `node test/logik.test.js`
 2. `python3 test/lav-testvideo.py /tmp/testvideo.y4m`, start en lokal webserver i mappen, og kør `node test/e2e.js http://localhost:<port>/ /tmp/testvideo.y4m` (kræver Playwright og Chrome).
+3. `node test/opdatering.js` (kræver Playwright).
 
 ## Upload (Thomas' trin)
 Ikke aftalt endnu.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.5 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Det virker ikke til at den nyeste version er aktiv"
+- "Ja, lav version 0.1.5" til: "Skal jeg rette, så appen altid henter de nye filer ved en ny version?" Aftalt: Kun måden, appen henter filer på ved en ny version, rettes.
+
+**Fundet:** Ved en ny version hentede `sw.js` filerne gennem telefonens egen cache, hvor GitHub Pages lader filer ligge i op til 10 minutter (Cache-Control: max-age=600). Gamle filer kunne derfor blive gemt som den nye version. Fejlen har været der siden 0.1.0. Genskabt i test (se nedenfor); ikke set direkte på Thomas' telefon.
+
+**Ændret i koden (ud fra diff'en):**
+- `sw.js`: filerne hentes direkte fra serveren ved installation af en ny version (`cache: 'reload'`). Cache `sprint-0.1.5`.
+- `index.html`: version 0.1.5.
+- `test/opdatering.js` (ny fil): genskaber fejlen med en server, der sender max-age=600. Fejlede før rettelsen, består efter.
+- `test/e2e.js`: nyt cache-navn. `claude/LÆS-FØRST.md`: filisten (nu 15 filer) og testtrin 3.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest, 38 af 38 browsertest og 4 af 4 opdateringstest bestået. Uafhængig kontrol: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen. Ikke testet på en rigtig telefon.
+
 ## 0.1.4 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**
