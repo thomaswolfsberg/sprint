@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.2 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Så vidt jeg kan se sker der ikke noget når jeg trykker på start under solo med kameraet tændt."
+- "Ja, lav version 0.1.2" til spørgsmålet "Skal jeg flytte kamerabilledet ned under knapperne og beskederne?". Aftalt: Kun kamerabilledet flyttes. Intet andet ændres.
+
+**Fundet:** Start virkede, men appens beskeder (status og røde fejltekster, fx "Distance skal være større end 0." og "Vælg en starttype.") stod under kamerabilledet og dermed under skærmkanten. Genskabt i Chrome med Android-visning (Pixel 7); ikke set på Thomas' egen telefon.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: kamerabilledet (`div.kamera`) flyttet fra over knapperne til under `#solo-fejl`. Version 0.1.2.
+- `sw.js`: cache `sprint-0.1.2`.
+- `test/e2e.js`: ny test af rækkefølgen (knapper, status, resultat, fejltekster, kamerabillede) og nyt cache-navn.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest og 19 af 19 browsertest bestået (Chrome med falsk kamera). Uafhængig kontrol: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen. Ikke testet på en rigtig telefon.
+
 ## 0.1.1 (2026-12-07)
 
 **Bestilt (Thomas' valg):**

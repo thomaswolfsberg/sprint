@@ -16,7 +16,7 @@
 <body>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.1.1</span>
+    <span id="version" class="version">0.1.2</span>
   </header>
 
   <nav>
@@ -36,10 +36,6 @@
         <label>sek<input id="solo-pause-sek" inputmode="numeric" value="0"></label>
       </div>
       <label>Tid til at komme på plads (sek)<input id="solo-forsinkelse" inputmode="numeric" value="30"></label>
-      <div class="kamera">
-        <video id="video" playsinline muted></video>
-        <div class="streg"></div>
-      </div>
       <div class="knapper">
         <button id="solo-kamera">Tænd kamera</button>
         <button id="solo-start" disabled>Start</button>
@@ -48,6 +44,10 @@
       <p id="solo-status" class="status"></p>
       <p id="solo-resultat" class="resultat"></p>
       <ul id="solo-fejl" class="fejl"></ul>
+      <div class="kamera">
+        <video id="video" playsinline muted></video>
+        <div class="streg"></div>
+      </div>
     </section>
 
     <!-- Manuel indtastning -->

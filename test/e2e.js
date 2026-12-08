@@ -44,6 +44,9 @@ const assert = require('assert');
   assert.deepStrictEqual(soloTyper, ['Blokstart', 'Trepunktsstart', 'Stående start']); ok('Solo har ikke flyvende start: ' + soloTyper.join(', '));
   const indTyper = await s.$$eval('#ind-starttype option', o => o.map(x => x.value).filter(Boolean));
   assert.strictEqual(indTyper.length, 4); ok('Indtast har stadig alle fire starttyper');
+  // Kamerabilledet står under knapperne og beskederne, så beskederne står lige under Start
+  const raekkefoelge = await s.$$eval('#fane-solo .knapper, #solo-status, #solo-resultat, #solo-fejl, #fane-solo .kamera', e => e.map(x => x.id || x.className));
+  assert.deepStrictEqual(raekkefoelge, ['knapper', 'solo-status', 'solo-resultat', 'solo-fejl', 'kamera']); ok('kamerabilledet står under knapperne og beskederne');
   await s.click('#solo-kamera');
   await s.waitForFunction(() => !document.getElementById('solo-start').disabled, null, { timeout: 10000 });
   ok('kamera tændt: ' + await s.textContent('#solo-status'));
@@ -91,7 +94,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.1')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.1.2')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();
