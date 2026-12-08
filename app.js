@@ -124,26 +124,27 @@
   laerred.width = B; laerred.height = H;
   var ktx = laerred.getContext('2d', { willReadFrequently: true });
 
-  // ---- Vindue midt på skærmen: bliver stående, til der trykkes ----
-  // linjer: tekster; resultat: stor tekst øverst (valgfri).
+  // ---- Vindue midt på skærmen: bliver stående, til der trykkes OK ----
+  // type: 'resultat', 'afbrudt' eller 'fejl' (farven på striben øverst); titel: overskrift;
+  // linjer: tekster; tid og fart: vises stort øverst ved et resultat (valgfri).
   var vindue = $('vindue');
-  function visVindue(linjer, resultat) {
+  function visVindue(type, titel, linjer, tid, fart) {
+    $('vindue-kort').className = 'vindue-kort vindue-' + type;
+    $('vindue-titel').textContent = titel;
     var indhold = $('vindue-indhold');
     indhold.innerHTML = '';
-    if (resultat) {
-      var r = document.createElement('p');
-      r.className = 'resultat';
-      r.textContent = resultat;
-      indhold.appendChild(r);
+    function linje(tekst, klasse) {
+      var el = document.createElement('p');
+      if (klasse) el.className = klasse;
+      el.textContent = tekst;
+      indhold.appendChild(el);
     }
-    linjer.forEach(function (t) {
-      var p = document.createElement('p');
-      p.textContent = t;
-      indhold.appendChild(p);
-    });
+    if (tid) linje(tid, 'stor-tid');
+    if (fart) linje(fart, 'fart');
+    linjer.forEach(function (t) { linje(t); });
     vindue.classList.add('vis');
   }
-  vindue.addEventListener('click', function () { vindue.classList.remove('vis'); });
+  $('vindue-ok').addEventListener('click', function () { vindue.classList.remove('vis'); });
 
   function startTekst(t) { $('solo-start').textContent = t; }
 
@@ -157,6 +158,11 @@
     if (L.pauseSekunder($('solo-pause-min').value, $('solo-pause-sek').value) == null) return 'Ret pausen';
     if (!(L.laesTal($('solo-forsinkelse').value) >= 0)) return 'Ret tid til at komme på plads';
     return null;
+  }
+  // Kameraknappen kan ikke trykkes, mens tiden kører.
+  function saetKoerer(v) {
+    koerer = v;
+    $('solo-kamera').disabled = v;
   }
   function opdaterStart() {
     if (koerer) return; // under nedtælling og løb viser knappen nedtællingen
@@ -191,7 +197,18 @@
     if (holdTaendt && document.visibilityState === 'visible') taendSkaerm();
   });
 
+  // Sluk kameraet: stop billedet, og lås Start igen.
+  function slukKamera() {
+    if (stroem) stroem.getTracks().forEach(function (t) { t.stop(); });
+    stroem = null;
+    video.srcObject = null;
+    kameraKlar = false;
+    $('solo-kamera').textContent = 'Tænd kamera';
+    opdaterStart();
+  }
+
   $('solo-kamera').addEventListener('click', function () {
+    if (kameraKlar) { slukKamera(); return; }
     if (!lyd) {
       // Afspil som medielyd, så startsignalet også lyder, når iPhonen står på lydløs (iOS 17+).
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -208,12 +225,13 @@
       })
       .then(function () {
         kameraKlar = true;
+        $('solo-kamera').textContent = 'Sluk kamera';
         opdaterStart();
       })
       .catch(function (e) {
         kameraKlar = false;
         opdaterStart();
-        visVindue(['Kameraet kunne ikke tændes: ' + e.message]);
+        visVindue('fejl', 'Fejl', ['Kameraet kunne ikke tændes: ' + e.message]);
       });
   });
 
@@ -258,7 +276,7 @@
     var forsinkelse = L.laesTal($('solo-forsinkelse').value);
     if (mangler()) return; // knappen er låst, så det sker ikke
 
-    koerer = true;
+    saetKoerer(true);
     $('solo-start').disabled = true;
     taendSkaerm();
     // Lyden skal køre, før tonerne planlægges, ellers bliver starttidspunktet forkert.
@@ -266,9 +284,9 @@
       $('solo-afbryd').disabled = false;
       startKoersel(loeb, forsinkelse);
     }).catch(function (e) {
-      visVindue(['Lyden kunne ikke startes: ' + e.message]);
+      visVindue('fejl', 'Fejl', ['Lyden kunne ikke startes: ' + e.message]);
       slipSkaerm();
-      koerer = false;
+      saetKoerer(false);
       opdaterStart();
     });
   });
@@ -300,10 +318,10 @@
           var tid = Math.round(sidenStart * 100) / 100;
           k.loeb.tid = tid;
           gemLoeb(k.loeb);
-          visVindue(['Målpassage registreret. Løbet er gemt i passet.'],
-            L.visTal(tid, 2) + ' s · ' + L.visTal(L.hastighed(k.loeb.distance, tid), 2) + ' m/s');
+          visVindue('resultat', 'Resultat', ['Løbet er gemt i passet.'],
+            L.visTal(tid, 2) + ' s', L.visTal(L.hastighed(k.loeb.distance, tid), 2) + ' m/s');
           slipSkaerm();
-          koerer = false;
+          saetKoerer(false);
           opdaterStart();
           $('solo-afbryd').disabled = true;
           return;
@@ -320,9 +338,9 @@
       koersel.aktiv = false;
       koersel.oscillatorer.forEach(function (o) { try { o.stop(0); } catch (e) { /* allerede stoppet */ } });
     }
-    visVindue(['Afbrudt. Løbet er ikke gemt.']);
+    visVindue('afbrudt', 'Afbrudt', ['Afbrudt. Løbet er ikke gemt.']);
     slipSkaerm();
-    koerer = false;
+    saetKoerer(false);
     opdaterStart();
     $('solo-afbryd').disabled = true;
   });

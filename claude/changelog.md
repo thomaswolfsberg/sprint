@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.7 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Det virker fint. Jeg kunne godt tænke mig at tænd kamera knappen bliver til en sluk kamera knap når kameraet er tændt. Og popup beskeden skal have et bedre grafisk udtryk og en ok knap til at rydde den."
+- "Ja, byg 0.1.7" til de seks punkter i rettelser.md.
+
+**Ændret i koden (ud fra diff'en):**
+- `app.js`: kameraknappen hedder "Sluk kamera", når kameraet er tændt, og slukker det ved tryk (Start låses med "Tænd kameraet først"). Kameraknappen er låst, mens tiden kører. Vinduet har overskrift ("Resultat", "Afbrudt", "Fejl"), farvet stribe og lukkes kun med OK. Resultatet viser tiden stort, m/s under og "Løbet er gemt i passet.".
+- `index.html`: vinduet har overskrift, indhold og OK-knap. Version 0.1.7.
+- `style.css`: nyt udseende på vinduet (mørkere baggrund, gråt kort med runde hjørner, grøn/grå/rød stribe, stor tid).
+- `sw.js`: cache `sprint-0.1.7`.
+- `test/e2e.js`: test af kameraknappen, låsning under løb, vinduets overskrift, farve, skriftstørrelser og at kun OK lukker det.
+
+**Bemærkning:** Teksten i "Afbrudt"-vinduet er uændret ("Afbrudt. Løbet er ikke gemt."), så ordet "Afbrudt" står både i overskriften og i teksten.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest, 52 af 52 browsertest og 4 af 4 opdateringstest bestået. Uafhængig kontrol: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen. Ikke testet på en rigtig telefon.
+
 ## 0.1.6 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

@@ -1,4 +1,4 @@
-var CACHE = 'sprint-0.1.6';
+var CACHE = 'sprint-0.1.7';
 var FILER = ['./', 'index.html', 'style.css', 'logik.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

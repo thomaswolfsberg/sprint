@@ -50,6 +50,9 @@ const assert = require('assert');
   assert.strictEqual(await s.$$eval('#solo-status, #solo-resultat, #solo-fejl', e => e.length), 0); ok('ingen tekst under knapperne');
   assert.strictEqual(await s.$$eval('#besked, #besked-bjaelke', e => e.length), 0); ok('fanen "Beskeder" og pop op fra toppen er fjernet');
   const vises = () => s.evaluate(() => document.getElementById('vindue').classList.contains('vis'));
+  const vindueTekst = () => s.evaluate(() => ({ type: document.getElementById('vindue-kort').className, titel: document.getElementById('vindue-titel').textContent,
+    linjer: Array.from(document.querySelectorAll('#vindue-indhold p')).map(x => x.textContent) }));
+  const kameraKnap = () => s.evaluate(() => { const k = document.getElementById('solo-kamera'); return k.textContent + (k.disabled ? ' (låst)' : ''); });
   const knapTekst = () => s.textContent('#solo-start');
   const laast = () => s.evaluate(() => document.getElementById('solo-start').disabled);
   assert.strictEqual(await vises(), false); ok('intet vindue ved start af appen');
@@ -58,6 +61,7 @@ const assert = require('assert');
   await s.click('#solo-kamera');
   await s.waitForFunction(() => document.getElementById('solo-start').textContent !== 'Tænd kameraet først', null, { timeout: 10000 });
   assert.strictEqual(await vises(), false); ok('ingen besked om, at kameraet er tændt');
+  assert.strictEqual(await kameraKnap(), 'Sluk kamera'); ok('kameraknappen hedder "Sluk kamera", når kameraet er tændt');
   assert.strictEqual(await knapTekst(), 'Udfyld distance'); assert.ok(await laast()); ok('Start låst: ' + await knapTekst());
   await s.fill('#solo-distance', 'abc'); assert.strictEqual(await knapTekst(), 'Udfyld distance'); ok('ugyldig distance: ' + await knapTekst());
   await s.fill('#solo-distance', '20'); assert.strictEqual(await knapTekst(), 'Vælg starttype'); assert.ok(await laast()); ok('Start låst: ' + await knapTekst());
@@ -81,17 +85,28 @@ const assert = require('assert');
       .observe(document.getElementById('solo-start'), { childList: true, characterData: true, subtree: true });
   });
   await s.click('#solo-start');
-  await s.waitForFunction(() => document.querySelector('#vindue.vis .resultat'), null, { timeout: 15000 });
-  const res = await s.textContent('#vindue .resultat');
+  assert.strictEqual(await kameraKnap(), 'Sluk kamera (låst)'); ok('kameraknappen er låst, mens tiden kører');
+  await s.waitForFunction(() => document.querySelector('#vindue.vis .stor-tid'), null, { timeout: 15000 });
+  const res = await s.textContent('#vindue .stor-tid');
   const tid = Number(res.split(' s')[0].replace(',', '.'));
   assert.ok(tid >= 1.0 && tid <= 7.5, 'tid uden for forventet interval: ' + tid); ok('målpassage registreret: ' + res);
-  assert.deepStrictEqual(await s.$$eval('#vindue-indhold p', e => e.map(x => x.textContent)), [res, 'Målpassage registreret. Løbet er gemt i passet.']); ok('resultatet vises i vindue med besked om, at løbet er gemt');
-  const boks = await s.$eval('#vindue-indhold', e => { const r = e.getBoundingClientRect(); return { midtY: (r.top + r.bottom) / 2, hoejde: innerHeight }; });
+  const vt = await vindueTekst();
+  assert.strictEqual(vt.type, 'vindue-kort vindue-resultat'); assert.strictEqual(vt.titel, 'Resultat');
+  assert.ok(/^\d+,\d\d s$/.test(vt.linjer[0]) && /^\d+,\d\d m\/s$/.test(vt.linjer[1]) && vt.linjer[2] === 'Løbet er gemt i passet.' && vt.linjer.length === 3, JSON.stringify(vt));
+  ok('vindue "Resultat": ' + vt.linjer.join(' | '));
+  const stribe = await s.$eval('#vindue-kort', e => getComputedStyle(e).borderTopColor);
+  assert.strictEqual(stribe, 'rgb(46, 204, 113)'); ok('grøn stribe øverst ved resultat');
+  const str = await s.$$eval('#vindue-indhold p', e => e.map(x => parseFloat(getComputedStyle(x).fontSize)));
+  assert.ok(str[0] > str[1] && str[1] > str[2] && str[2] <= 18, JSON.stringify(str)); ok('tiden står størst, derefter m/s, derefter almindelig tekst: ' + str.join(' / ') + ' px');
+  assert.strictEqual(await kameraKnap(), 'Sluk kamera'); ok('kameraknappen kan trykkes igen efter målpassage');
+  const boks = await s.$eval('#vindue-kort', e => { const r = e.getBoundingClientRect(); return { midtY: (r.top + r.bottom) / 2, hoejde: innerHeight }; });
   assert.ok(Math.abs(boks.midtY - boks.hoejde / 2) < 5, JSON.stringify(boks)); ok('vinduet står midt på skærmen');
   const knap = await s.evaluate(() => window.__knap);
   assert.ok(knap.includes('Løber …') && knap[knap.length - 1] === 'Start', JSON.stringify(knap)); ok('Start-knappen viste "Løber …" og derefter "Start"');
   await s.waitForTimeout(4500); assert.ok(await vises()); ok('resultatet står stadig efter 4,5 s');
-  await s.click('#vindue'); assert.strictEqual(await vises(), false); ok('resultatet lukkes ved tryk');
+  await s.mouse.click(5, 5); assert.ok(await vises()); ok('tryk uden for vinduet lukker det ikke');
+  await s.click('#vindue-kort'); assert.ok(await vises()); ok('tryk i vinduet lukker det ikke');
+  await s.click('#vindue-ok'); assert.strictEqual(await vises(), false); ok('OK lukker vinduet');
   assert.deepStrictEqual(await s.evaluate(() => window.__laas), ['taendt', 'sluppet']); ok('skærmen holdt tændt fra Start og sluppet ved målpassage');
 
   await s.click('nav button[data-fane="pas"]');
@@ -118,23 +133,30 @@ const assert = require('assert');
   await s.click('#solo-afbryd');
   assert.strictEqual(await knapTekst(), 'Start'); ok('Start-knappen viser "Start" efter afbrydelse');
   assert.deepStrictEqual(await s.evaluate(() => window.__laas), ['taendt', 'sluppet']); ok('skærmen sluppet ved afbrydelse');
-  assert.ok(await vises()); assert.strictEqual(await s.textContent('#vindue'), 'Afbrudt. Løbet er ikke gemt.'); ok('afbryd virker, vindue: ' + await s.textContent('#vindue'));
-  await s.click('#vindue');
+  assert.ok(await vises());
+  assert.deepStrictEqual(await vindueTekst(), { type: 'vindue-kort vindue-afbrudt', titel: 'Afbrudt', linjer: ['Afbrudt. Løbet er ikke gemt.'] }); ok('afbryd virker, vindue "Afbrudt"');
+  assert.strictEqual(await kameraKnap(), 'Sluk kamera'); ok('kameraknappen kan trykkes igen efter afbrydelse');
+  await s.click('#vindue-ok');
 
   // Fejl ved lyd og kamera vises i vindue
   await s.evaluate(() => { const P = (window.AudioContext || window.webkitAudioContext).prototype; window.__resume = P.resume; P.resume = () => Promise.reject(new Error('testfejl')); });
   await s.click('#solo-start');
   await s.waitForFunction(() => document.getElementById('vindue').classList.contains('vis'));
-  assert.strictEqual(await s.textContent('#vindue'), 'Lyden kunne ikke startes: testfejl'); ok('vindue: ' + await s.textContent('#vindue'));
+  assert.deepStrictEqual(await vindueTekst(), { type: 'vindue-kort vindue-fejl', titel: 'Fejl', linjer: ['Lyden kunne ikke startes: testfejl'] }); ok('vindue "Fejl": Lyden kunne ikke startes');
   assert.strictEqual(await knapTekst(), 'Start'); ok('Start-knappen viser "Start" efter lydfejl');
-  await s.click('#vindue');
+  assert.strictEqual(await kameraKnap(), 'Sluk kamera'); ok('kameraknappen kan trykkes igen efter lydfejl');
+  await s.click('#vindue-ok');
   await s.evaluate(() => { (window.AudioContext || window.webkitAudioContext).prototype.resume = window.__resume; }); // lyden virker igen
+  // Sluk kamera
+  await s.click('#solo-kamera');
+  assert.strictEqual(await kameraKnap(), 'Tænd kamera'); assert.strictEqual(await knapTekst(), 'Tænd kameraet først'); assert.ok(await laast());
+  assert.ok(await s.evaluate(() => document.getElementById('video').srcObject === null)); ok('Sluk kamera: kameraet slukket, knappen hedder "Tænd kamera", Start låst');
   await s.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('testfejl')); });
   await s.click('#solo-kamera');
   await s.waitForFunction(() => document.getElementById('vindue').classList.contains('vis'));
-  assert.strictEqual(await s.textContent('#vindue'), 'Kameraet kunne ikke tændes: testfejl'); ok('vindue: ' + await s.textContent('#vindue'));
-  assert.strictEqual(await knapTekst(), 'Tænd kameraet først'); ok('Start låst igen: ' + await knapTekst());
-  await s.click('#vindue');
+  assert.deepStrictEqual(await vindueTekst(), { type: 'vindue-kort vindue-fejl', titel: 'Fejl', linjer: ['Kameraet kunne ikke tændes: testfejl'] }); ok('vindue "Fejl": Kameraet kunne ikke tændes');
+  assert.strictEqual(await knapTekst(), 'Tænd kameraet først'); assert.strictEqual(await kameraKnap(), 'Tænd kamera'); ok('Start låst, og kameraknappen hedder "Tænd kamera"');
+  await s.click('#vindue-ok');
 
   await s.click('nav button[data-fane="pas"]');
   assert.strictEqual((await s.$$('#pas-liste tbody tr')).length, 2); ok('stadig 2 løb efter afbrydelse og fejl');
@@ -145,7 +167,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.6')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.1.7')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

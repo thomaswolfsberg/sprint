@@ -4,10 +4,17 @@
 (ingen)
 
 ## Mulige rettelser (fundet af kontrollen, ikke bestilt)
-- Trykkes "Tænd kamera" igen, kan Start trykkes, mens kameraet starter op.
-- Trykkes "Tænd kamera" under et løb, og fejler kameraet, fortsætter løbet uden kamera.
+(ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
 
 ## Senest lavet
+- **Version 0.1.7** (2026-12-08): **Sluk kamera og nyt udseende på vinduet** (2026-12-08). Thomas: "Det virker fint. Jeg kunne godt tænke mig at tænd kamera knappen bliver til en sluk kamera knap når kameraet er tændt. Og popup beskeden skal have et bedre grafisk udtryk og en ok knap til at rydde den." Thomas valgte "Ja, byg 0.1.7" til kravene:
+  1. Når kameraet er tændt, hedder knappen "Sluk kamera". Trykker du på den, slukkes kameraet, og knappen hedder "Tænd kamera" igen. Start bliver låst med "Tænd kameraet først".
+  2. Kameraknappen kan ikke trykkes, mens tiden kører (fra Start, til tiden er stoppet eller afbrudt), så løbet ikke mister kameraet undervejs.
+  3. Vinduet lukkes kun med en OK-knap, så det ikke lukkes ved et uheld. OK er en bred rød knap nederst, i samme stil som "Gem løb".
+  4. Udseende: Resten af skærmen bliver mørkere bag vinduet. Selve vinduet er et lysere gråt kort med runde hjørner og en farvet stribe øverst: grøn ved et resultat, grå ved "Afbrudt" og rød ved fejl.
+  5. Vinduet har en overskrift: "Resultat", "Afbrudt" eller "Fejl".
+  6. Ved et resultat står tiden stort på sin egen linje, fx "3,72 s". Under den står hastigheden, fx "5,38 m/s", og nederst "Løbet er gemt i passet."
+  Resten er uændret.
 - **Version 0.1.6** (2026-12-08): **Start låst, til alt er udfyldt; beskeder i vindue midt på skærmen** (2026-12-08). Thomas: "Jeg kan ikke lide løsningen med dropdown menuen som den er nu. Lad os arbejde på en anden løsning til fejlbeskeder". Thomas: "Så er det som et krav om udfyldelse før man kan trykke start, i stedet for fejl beskeder." Thomas: "Ja beskeder og rullegardin skal fjernes. [...] Jeg forslår beskeden kameraet er tændt fjernes da man kan se at kameraet er tændt. Resultatet bliver til en popup besked midt på skærmen man skal trykke væk." Thomas valgte "Ja, byg 0.1.6" til kravene:
   1. Start-knappen er låst (grå), indtil alt er i orden. Imens viser knappen det første, der mangler, i denne rækkefølge: "Tænd kameraet først", "Udfyld distance", "Vælg starttype", "Ret pausen" og "Ret tid til at komme på plads". Teksten skifter med det samme, når du udfylder et felt. Når alt er i orden, står der "Start".
   2. Fanen "Beskeder" og pop op'en fra toppen fjernes helt.

@@ -14,11 +14,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Vindue midt på skærmen til resultat og beskeder under Solo; trykkes væk -->
-  <div id="vindue" class="vindue" role="dialog" aria-live="polite"><div id="vindue-indhold" class="vindue-indhold"></div></div>
+  <!-- Vindue midt på skærmen til resultat og beskeder under Solo; lukkes med OK -->
+  <div id="vindue" class="vindue" role="dialog" aria-live="polite">
+    <div id="vindue-kort" class="vindue-kort">
+      <h2 id="vindue-titel" class="vindue-titel"></h2>
+      <div id="vindue-indhold" class="vindue-indhold"></div>
+      <button id="vindue-ok" class="primaer">OK</button>
+    </div>
+  </div>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.1.6</span>
+    <span id="version" class="version">0.1.7</span>
   </header>
 
   <nav>
