@@ -8,6 +8,7 @@
 - På meget høje skærme bliver Solo-kamerabilledet højere end 4:3 (intet loft).
 
 ## Senest lavet
+- **Version 0.3.4** (2026-12-08): **Nyt ikon**. Thomas: "Lav et lignende ikon". Claudes eget forslag blev afvist ("Nej, der skal rettes"). Thomas: "Brug det vedhæftede" og "Det er fordi jeg har købt det. Kom videre." Hans købte billede (1254 x 1254) er nedskaleret til icon-192.png og icon-512.png. Kun ikonet er ændret.
 - **Version 0.3.3** (2026-12-08): **Solo-siden passer i skærmen**. Thomas: "Når jeg er på solo siden kan jeg scrolle lidt op og ned i appen fordi den lige præcis er større end skærmen. Det virker unødvendigt." Thomas valgte "Ja, byg 0.3.3":
   1. De tre knapper står altid på én række og er lige brede. Er en tekst for lang, deler den sig på to linjer inde i knappen.
   2. Kamerabilledet fylder den plads, der er tilbage, så Solo-siden aldrig bliver højere end skærmen. Billedet bliver derfor lidt lavere end nu. Det har stadig fuld bredde, og den røde streg står midt i.

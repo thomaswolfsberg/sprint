@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.4 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Lav et lignende ikon". Claudes eget forslag: "Nej, der skal rettes".
+- "Brug det vedhæftede" / "Det er fordi jeg har købt det. Kom videre."
+
+**Ændret i koden (ud fra diff'en):**
+- `icon-192.png`, `icon-512.png`: Thomas' billede nedskaleret (PIL, LANCZOS), uden beskæring. SHA-256: icon-192 c186b6e7…, icon-512 72594473…; kildebillede 0504aa31….
+- `index.html`: version 0.3.4. `sw.js`: cache `sprint-0.3.4`. `test/e2e.js`: cachetesten tjekker 0.3.4.
+
+**Ikke bestilt:** (tom)
+
+**Test:** logik 45 bestået, ende-til-ende 106 OK, opdatering bestået.
+
+**Uafhængig kontrol:** Ikonerne er rene nedskaleringer (pixelforskel 0,0 mod egen nedskalering af kilden); filnavne uændrede. Fundet: rettelser.md og changelog manglede 0.3.4 (rettet). Ikke bestilt: ingen. Fejl i appen: ingen.
+
 ## 0.3.3 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

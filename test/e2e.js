@@ -273,7 +273,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.3.3')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.3.4')); ok('offline-cache oprettet: ' + cache.join(','));
 
   // Solo-siden passer i skærmen (0.3.3)
   for (const [w, h] of [[411, 914], [411, 870], [393, 851]]) {
