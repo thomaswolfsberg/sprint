@@ -245,7 +245,7 @@
     if (retninger.length > MAAL_ANTAL) retninger.shift();
     visBoble(retninger.reduce(function (a, b) { return a + b; }, 0) / retninger.length);
     var g = maalinger.reduce(function (a, b) { return a + b; }, 0) / maalinger.length;
-    $('st-maaling').textContent = 'Hældning: ' + L.visTal(g, 1) + '° (' + L.visTal(L.gradTilProcent(g), 1) + ' %)';
+    $('vp-tal').textContent = 'Hældning: ' + L.visTal(g, 1) + '° (' + L.visTal(L.gradTilProcent(g), 1) + ' %)';
     $('st-brug').disabled = false;
   }
   function stopMaaling() {
@@ -260,7 +260,8 @@
     maalinger = [];
     retninger = [];
     $('st-brug').disabled = true;
-    $('st-maaling').textContent = 'Måler …';
+    $('st-maaling').textContent = '';
+    $('vp-tal').textContent = 'Måler …';
     $('vp-boble').hidden = true;
     $('st-vaterpas').hidden = false;
     maalerAktiv = true;

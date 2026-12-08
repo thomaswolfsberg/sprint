@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.1 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Jeg mener at jeg lægger jo telefon ned på siden, men det jeg skal aflæse står den vej."
+- "Du har ret. Sådan her ser det ud. Tallene kunne følge den grønne."
+- "Byg, jeg står ved højre side" til de tre punkter:
+  1. Mens du måler, står "Hældning: 5,1° (8,9 %)" lige ved siden af den grønne stang og ikke under den.
+  2. Teksten er drejet 90° og løber langs stangen, så du kan læse den lige på, når du står ved siden af telefonen (højre side).
+  3. Boblen og stangen er uændrede. Når du trykker "Brug", forsvinder begge dele som nu. Beskeder som "Telefonen giver ingen målinger …" står vandret som nu.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: nyt felt `vp-tal` ved siden af røret inde i vaterpasset. Version 0.3.1.
+- `app.js`: hældningstallet og "Måler …" skrives i `vp-tal` i stedet for under røret; feltet under røret tømmes ved start. Fejlbeskeder skrives som før.
+- `style.css`: `vp-tal` står til højre for røret, drejet, så det læses nedefra og op; røret står stadig midt på skærmen.
+- `sw.js`: cache `sprint-0.3.1`.
+- `test/e2e.js`: test af tallets plads, drejning og rørets midte; versionen i cachetesten er 0.3.1.
+
+**Ikke bestilt:** (tom)
+
+**Test:** logik 45 bestået, ende-til-ende 87 OK, opdatering bestået.
+
+**Uafhængig kontrol:** Første kontrol fandt, at røret var rykket ca. 40 px fra midten (rettet). Genkontrol: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen.
+
 ## 0.3.0 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

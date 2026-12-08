@@ -27,13 +27,15 @@ button.primaer { background: #e33; border-color: #e33; width: 100%; margin-top: 
 .resultat { font-size: 2rem; font-weight: bold; }
 .fejl { color: #f77; }
 .hjaelp { color: #999; font-size: .9rem; }
-.vaterpas { display: flex; justify-content: center; margin: .6rem 0; }
+.vaterpas { position: relative; display: flex; justify-content: center; margin: .6rem 0; }
 .vaterpas[hidden] { display: none; }
 .vp-roer { position: relative; width: 48px; height: 300px; border-radius: 24px; border: 2px solid #666; background: linear-gradient(90deg, #4a5a1e, #8fa63a 50%, #4a5a1e); overflow: hidden; }
 .vp-maerke { position: absolute; left: 25%; right: 25%; height: 2px; margin-top: -1px; background: rgba(0, 0, 0, .5); }
 .vp-midte { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: #111; }
 .vp-boble { position: absolute; left: 50%; width: 30px; height: 26px; margin: -13px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e8f0c8 60%, #c8d890); transition: top .15s linear; z-index: 1; }
 .vp-boble[hidden] { display: none; }
+/* Tallet står langs røret og læses fra telefonens højre side (nedefra og op) */
+.vp-tal { position: absolute; top: 0; height: 300px; left: calc(50% + 24px + 1rem); margin: 0; color: #ccc; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #333; vertical-align: top; }
 .vindue { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .7); padding: 1rem; }

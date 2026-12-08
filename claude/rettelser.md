@@ -7,6 +7,10 @@
 (ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
 
 ## Senest lavet
+- **Version 0.3.1** (2026-12-08): **Tallene følger vaterpasset**. Thomas: "Tallene kunne følge den grønne." Thomas valgte "Byg, jeg står ved højre side":
+  1. Mens du måler, står "Hældning: 5,1° (8,9 %)" lige ved siden af den grønne stang og ikke under den.
+  2. Teksten er drejet 90° og løber langs stangen, så du kan læse den lige på, når du står ved siden af telefonen (højre side).
+  3. Boblen og stangen er uændrede. Når du trykker "Brug", forsvinder begge dele som nu. Beskeder som "Telefonen giver ingen målinger …" står vandret som nu.
 - **Version 0.3.0** (2026-12-08): **Vaterpas vist grafisk**. Thomas: "Kunne man give vaterpas funktionen en udvidelse så man kan se hældning grafisk som et vaterpas?" Thomas valgte "Ja, byg 0.3.0" til kravene:
   1. Når du trykker "Mål hældning", vises et vaterpas lige under knapperne: et aflangt rør med en boble, som flytter sig, når hældningen ændrer sig. Gradtallet og procenten står under røret, som nu.
   2. Røret står på langs af skærmen (fra top til bund), fordi telefonen skal ligge med den lange side i løberetningen. Så flytter boblen sig i samme retning som hældningen, ligesom på et rigtigt vaterpas.

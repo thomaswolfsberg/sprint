@@ -80,7 +80,13 @@ const assert = require('assert');
   await s.evaluate(() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('granted'); });
   await s.click('#st-maal'); await s.waitForTimeout(100);
   await s.evaluate(() => { [4.8, 5.2, -4.9, 5.1, 5.0].forEach(b => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 }))); });
-  assert.strictEqual(await s.textContent('#st-maaling'), 'Hældning: 5,0° (8,7 %)'); ok('vaterpas viser hældningen løbende: ' + await s.textContent('#st-maaling'));
+  assert.strictEqual(await s.textContent('#vp-tal'), 'Hældning: 5,0° (8,7 %)'); ok('vaterpas viser hældningen løbende: ' + await s.textContent('#vp-tal'));
+  assert.strictEqual(await s.textContent('#st-maaling'), ''); ok('intet tal under røret under målingen');
+  const talGeo = await s.evaluate(() => { const r = document.getElementById('vp-roer').getBoundingClientRect(); const t = document.getElementById('vp-tal').getBoundingClientRect(); const cs = getComputedStyle(document.getElementById('vp-tal')); return { r, t, wm: cs.writingMode, tf: cs.transform }; });
+  assert.ok(talGeo.t.left >= talGeo.r.right && talGeo.t.top < talGeo.r.bottom && talGeo.t.bottom > talGeo.r.top, JSON.stringify(talGeo)); ok('tallet står ved siden af røret (til højre)');
+  const sideMidt = await s.evaluate(() => document.documentElement.clientWidth / 2);
+  assert.ok(Math.abs((talGeo.r.left + talGeo.r.right) / 2 - sideMidt) < 1, JSON.stringify(talGeo.r)); ok('røret står stadig midt på skærmen');
+  assert.ok(talGeo.t.height > talGeo.t.width * 3); assert.strictEqual(talGeo.wm, 'vertical-rl'); assert.strictEqual(talGeo.tf, 'matrix(-1, 0, 0, -1, 0, 0)'); ok('tallet løber langs røret, drejet så det læses nedefra og op (fra højre side): ' + Math.round(talGeo.t.width) + ' x ' + Math.round(talGeo.t.height) + ' px');
   // Boblen: gennemsnit med fortegn (4,8+5,2-4,9+5,1+5,0)/5 = 3,04° -> 150 - 3,04*6,5 = 130,24 px (mod toppen = højeste ende)
   const vpGeo = async () => s.evaluate(() => { const r = document.getElementById('vp-roer').getBoundingClientRect(); const b = document.getElementById('vp-boble').getBoundingClientRect(); return { roer: r, midt: b.top + b.height / 2 - r.top - 2 }; });
   await s.waitForTimeout(300);
@@ -97,7 +103,7 @@ const assert = require('assert');
   assert.deepStrictEqual(maerker, [280, 247.5, 215, 182.5, 117.5, 85, 52.5, 20]); ok('mærkestreg for hver 5° op til 20° i hver retning');
   await s.evaluate(() => { for (let i = 0; i < 10; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: -6, gamma: 0 })); });
   await s.waitForTimeout(300); geo = await vpGeo();
-  assert.ok(Math.abs(geo.midt - 189) < 0.6, geo.midt); assert.strictEqual(await s.textContent('#st-maaling'), 'Hældning: 6,0° (10,5 %)'); ok('negativ hældning: boblen mod bunden (' + geo.midt.toFixed(1) + ' px), tallet uden fortegn');
+  assert.ok(Math.abs(geo.midt - 189) < 0.6, geo.midt); assert.strictEqual(await s.textContent('#vp-tal'), 'Hældning: 6,0° (10,5 %)'); ok('negativ hældning: boblen mod bunden (' + geo.midt.toFixed(1) + ' px), tallet uden fortegn');
   await s.evaluate(() => { for (let i = 0; i < 10; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 35, gamma: 0 })); });
   await s.waitForTimeout(300); geo = await vpGeo();
   assert.ok(Math.abs(geo.midt - 20) < 0.6, geo.midt); ok('over 20°: boblen bliver i enden (' + geo.midt.toFixed(1) + ' px)');
@@ -259,7 +265,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.3.0')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.3.1')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();
