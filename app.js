@@ -162,15 +162,25 @@
     besked.classList.remove('vis');
   }
   besked.addEventListener('click', skjulBesked);
-  // Tryk på bjælken: de seneste beskeder glider ned igen (nyeste øverst) og forsvinder efter samme tid.
-  $('besked-bjaelke').addEventListener('click', function () {
+  // Tryk på fanen "Beskeder" eller træk den nedad: de seneste beskeder glider ned igen (nyeste øverst) og forsvinder efter samme tid.
+  var TRAEK_PX = 20;
+  var fane = $('besked-bjaelke');
+  var traekStart = null;
+  fane.addEventListener('pointerdown', function (e) { traekStart = e.clientY; fane.setPointerCapture(e.pointerId); });
+  fane.addEventListener('pointermove', function (e) {
+    if (traekStart !== null && e.clientY - traekStart > TRAEK_PX) { traekStart = null; visSeneste(); }
+  });
+  fane.addEventListener('pointerup', function () { traekStart = null; });
+  fane.addEventListener('pointercancel', function () { traekStart = null; });
+  fane.addEventListener('click', visSeneste);
+  function visSeneste() {
     if (!seneste.length) return;
     besked.innerHTML = '';
     seneste.forEach(function (b) { tegnBesked(b.linjer, b.valg); });
     besked.classList.add('vis');
     clearTimeout(beskedTimer);
     beskedTimer = setTimeout(skjulBesked, BESKED_SEK * 1000);
-  });
+  }
   function startTekst(t) { $('solo-start').textContent = t; }
 
   // ---- Hold skærmen tændt under solotidtagning ----

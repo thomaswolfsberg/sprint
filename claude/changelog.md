@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.4 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Det virker fint men hvis man skal kunne trække dropdown menuen ned på.min telefon skal der være mere at trække i. Lige nu kan jeg ikke trække den ned fordi jeg trækker telefonens dropdown menu ned i stedet."
+- "Ja, lav version 0.1.4": Bjælken bliver til en lille fane øverst til højre, ca. 1 cm høj, med teksten "Beskeder". Den viser beskederne ved tryk og ved træk nedad. Intet andet ændres.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: bjælken har teksten "Beskeder". Version 0.1.4.
+- `style.css`: bjælken er nu en fane øverst til højre, 1 cm høj.
+- `app.js`: fanen viser de seneste beskeder ved tryk og ved træk nedad (over 20 px).
+- `sw.js`: cache `sprint-0.1.4`.
+- `test/e2e.js`: test af fanens tekst, højde, placering og træk, og nyt cache-navn.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest og 38 af 38 browsertest bestået (Chrome med falsk kamera). Træk med fingeren afprøvet i Chrome med Android-visning (Pixel 7). Uafhængig kontrol: én afvigelse (en pil "▾" efter "Beskeder", ikke bestilt) fundet og fjernet. Ikke testet på en rigtig telefon.
+
 ## 0.1.3 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

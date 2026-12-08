@@ -66,6 +66,15 @@ const assert = require('assert');
   assert.deepStrictEqual(await s.$$eval('#besked li', e => e.map(x => x.textContent.split(' (')[0])), ['Distance skal være større end 0.', 'Vælg en starttype.', 'Kameraet er tændt']);
   ok('tryk på bjælken viser de seneste beskeder igen, nyeste øverst');
   await s.click('#besked'); assert.strictEqual(await vises(), false); ok('tryk på pop op lukker den');
+  // Fanen "Beskeder": ca. 1 cm høj, øverst til højre, viser beskederne ved træk nedad
+  const fane = await s.$eval('#besked-bjaelke', e => { const r = e.getBoundingClientRect(); return { tekst: e.textContent, top: r.top, hoejde: r.height, hoejre: innerWidth - r.right, bredde: r.width }; });
+  assert.strictEqual(fane.tekst, 'Beskeder'); assert.ok(Math.abs(fane.hoejde - 37.8) < 1, 'højde ' + fane.hoejde); assert.strictEqual(fane.top, 0); assert.ok(fane.hoejre < 20 && fane.bredde < 200, JSON.stringify(fane));
+  ok('fanen "Beskeder" er ' + fane.hoejde.toFixed(1) + ' px (1 cm) høj og ligger øverst til højre');
+  const fb = await s.$eval('#besked-bjaelke', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await s.waitForTimeout(400); // pop op'en glider op på 0,3 s
+  await s.mouse.move(fb.x, fb.y); await s.mouse.down(); await s.mouse.move(fb.x, fb.y + 40, { steps: 5 });
+  assert.ok(await vises()); ok('træk nedad i fanen viser de seneste beskeder');
+  await s.mouse.up(); await s.click('#besked'); assert.strictEqual(await vises(), false);
   assert.strictEqual(await s.evaluate(() => navigator.audioSession.type), 'playback'); ok('lyden afspilles som medielyd (playback)');
   // Registrér kald til skærmlåsen
   await s.evaluate(() => {
@@ -138,7 +147,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.3')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.1.4')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

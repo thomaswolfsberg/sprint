@@ -4,6 +4,7 @@
 (ingen)
 
 ## Senest lavet
+- **Version 0.1.4** (2026-12-08): **Større Beskeder-fane, der kan trykkes og trækkes** (2026-12-08). Thomas: "Det virker fint men hvis man skal kunne trække dropdown menuen ned på.min telefon skal der være mere at trække i. Lige nu kan jeg ikke trække den ned fordi jeg trækker telefonens dropdown menu ned i stedet." Thomas valgte "Ja, lav version 0.1.4" til: Bjælken bliver til en lille fane øverst til højre, ca. 1 cm høj, med teksten "Beskeder". Den viser beskederne ved tryk og ved træk nedad. Intet andet ændres.
 - **Version 0.1.3** (2026-12-08): **Beskeder under Solo som pop op** (2026-12-08). Thomas om 0.1.2: "Men jeg er ikke udpræget fan af at billedet fra kameraet bliver overskrevet af beskeder og derfor bliver mindre." Thomas: "Hvad med en slags pulldown menu med beseder? Sådan at når beskeden kommer står den kortvarigt som en slags pop up besked hvor pull down menuen kort viser sig selv i toppen af skærmen?" Thomas valgte "Ja, byg 0.1.3" til kravene:
   1. Kamerabilledet flyttes tilbage over knapperne, som i 0.1.1.
   2. Beskeder vises som en pop op, der glider ned fra toppen af skærmen, står i 4 sekunder og glider op igen. Det gælder fejl ved Start (fx "Vælg en starttype"), "Kameraet er tændt", "Kameraet kunne ikke tændes …", "Lyden kunne ikke startes …" og "Afbrudt. Løbet er ikke gemt."

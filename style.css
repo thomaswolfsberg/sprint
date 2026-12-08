@@ -29,8 +29,7 @@ button.primaer { background: #e33; border-color: #e33; width: 100%; margin-top: 
 .hjaelp { color: #999; font-size: .9rem; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #333; vertical-align: top; }
-.besked-bjaelke { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 10px); z-index: 10; }
-.besked-bjaelke::after { content: ''; position: absolute; bottom: 3px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #555; }
+.besked-bjaelke { position: fixed; top: env(safe-area-inset-top); right: .5rem; height: 1cm; padding: 0 .8rem; display: flex; align-items: center; z-index: 10; background: #2a2a2a; color: #ccc; border: 1px solid #555; border-top: none; border-radius: 0 0 6px 6px; font-size: .9rem; touch-action: none; user-select: none; -webkit-user-select: none; }
 .besked { position: fixed; top: 0; left: 0; right: 0; z-index: 11; background: #222; border-bottom: 1px solid #444; padding: calc(env(safe-area-inset-top) + .6rem) 1rem .6rem; transform: translateY(-100%); transition: transform .3s; }
 .besked.vis { transform: translateY(0); }
 .besked ul { margin: 0; padding-left: 1.2rem; }
