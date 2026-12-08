@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Jeg kunne godt tænke mig en mulighed for at bakke sprint. Måske kunne man bygge en lever funktion til at måle graden af incline."
+- "Vi skal også overveje om der er andre sprint typer vi skal have med."
+- "Jeg tænker alle. Men jeg tænker det skal være i en slags indstillinger. Sådan at man ikke skal vælge det hver gang."
+- "Ja, byg 0.2.0" til de syv punkter i rettelser.md.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: ny fane "Indstillinger" med sprinttype, felter pr. type og vaterpas. Linje med sprinttypen under Solo og Indtast. Felt til tilløbsdistance under Indtast. Version 0.2.0.
+- `logik.js`: sprinttyper, kontrol og kort beskrivelse af sprinttypen, omregning fra grader til procent, indstillinger gemt under nøglen `sprint.indstillinger`. Hvert løb gemmer sprinttype og evt. tilløb. Flyvende start kræver tilløbsdistance.
+- `app.js`: Indstillinger-fanen (viser kun felterne til den valgte type, gemmer), vaterpas (bevægelsessensor, tilladelse på iPhone, Brug gemmer), linjen med sprinttypen, tilløb under Indtast, kolonnen Type og tilløb under Passet.
+- `style.css`: mindre sidepolstring i navigationen, så fire faner kan være der; stil til linjen med sprinttypen.
+- `sw.js`: cache `sprint-0.2.0`.
+- `test/`: 18 nye logiktest og test af Indstillinger, vaterpas, Indtast med tilløb og Passet.
+- `claude/LÆS-FØRST.md`: datamodellen.
+
+**Valg, der ikke stod i kravene:** hældning skal være mellem 0 og 45 grader; bane skal være et helt tal; vaterpasset viser gennemsnittet af de seneste 10 målinger; tilløbsdistance skal udfyldes ved flyvende start; tilløbet vises i Passet som "Flyvende start (20 m tilløb)"; mindre sidepolstring i navigationen.
+
+**Ikke bestilt:** (tom ud over valgene ovenfor)
+
+**Test:** 45 af 45 logiktest, 72 af 72 browsertest og 4 af 4 opdateringstest bestået. Gamle løb uden sprinttype vises som "Almindelig". Uafhængig kontrol (to runder): første runde fandt, at Brug ikke gemte, at der stod "stigning" ved nedadbakke, og at linjen havde en ramme, der ikke var bestilt. Alt er rettet. Anden runde: Mangler: ingen. Ikke bestilt: kun valgene ovenfor. Fejl: ingen. Vaterpasset er ikke afprøvet på en rigtig telefon eller mod en kendt hældning.
+
 ## 0.1.7 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

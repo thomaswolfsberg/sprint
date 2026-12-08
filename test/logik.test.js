@@ -50,4 +50,75 @@ t('detektion: passage efter spærretid', () => assert.strictEqual(L.erMaalpassag
 t('detektion: for lille ændring er ikke passage', () => assert.strictEqual(L.erMaalpassage(0.1, 4.0, L.DETEKTION), false));
 t('gråtoner: hvid = 255, sort = 0', () => assert.deepStrictEqual(Array.from(L.graatoner([255, 255, 255, 255, 0, 0, 0, 255])), [255, 0]));
 
+// ---- Sprinttyper (0.2.0) ----
+t('otte sprinttyper i den aftalte rækkefølge', () => assert.deepStrictEqual(L.SPRINTTYPER.map(x => x.navn),
+  ['Almindelig (fladt)', 'Bakkesprint', 'Nedadbakke-sprint', 'Slædetræk', 'Anden modstand', 'Assisteret sprint', 'Vægtvest', 'Kurveløb']));
+t('grader til procent: 5° = 8,75 %, 45° = 100 %', () => { assert.ok(Math.abs(L.gradTilProcent(5) - 8.7489) < 1e-3); assert.ok(Math.abs(L.gradTilProcent(45) - 100) < 1e-9); });
+t('bakkesprint 5°: gyldig og beskrevet', () => {
+  const r = L.laesSprinttype({ type: 'bakke', haeldning: '5' });
+  assert.deepStrictEqual(r, { st: { type: 'bakke', haeldning: 5 }, fejl: [] });
+  assert.strictEqual(L.beskrivSprinttype(r.st), 'Bakkesprint: 5,0° (8,7 %)');
+});
+t('nedadbakke 3°: gemmes som −3° og vises med minus', () => {
+  const r = L.laesSprinttype({ type: 'nedad', haeldning: '3,0' });
+  assert.deepStrictEqual(r.st, { type: 'nedad', haeldning: -3 });
+  assert.strictEqual(L.beskrivSprinttype(r.st), 'Nedadbakke-sprint: −3,0° (−5,2 %)');
+});
+t('hældning skal være mellem 0 og 45', () => {
+  assert.strictEqual(L.laesSprinttype({ type: 'bakke', haeldning: '' }).fejl.length, 1);
+  assert.strictEqual(L.laesSprinttype({ type: 'bakke', haeldning: '0' }).fejl.length, 1);
+  assert.strictEqual(L.laesSprinttype({ type: 'bakke', haeldning: '50' }).fejl.length, 1);
+});
+t('slædetræk 20 kg på græs, kropsvægt 75 kg = 27 %', () => {
+  const r = L.laesSprinttype({ type: 'slaede', kg: '20', underlag: 'Græs', kropsvaegt: '75' });
+  assert.deepStrictEqual(r, { st: { type: 'slaede', kg: 20, underlag: 'Græs', kropsvaegt: 75 }, fejl: [] });
+  assert.strictEqual(L.beskrivSprinttype(r.st), 'Slædetræk: 20 kg (27 % af kropsvægt), græs');
+});
+t('slædetræk uden kropsvægt og med 12,5 kg', () => {
+  const r = L.laesSprinttype({ type: 'slaede', kg: '12,5', underlag: 'Kunststof', kropsvaegt: '' });
+  assert.strictEqual(L.beskrivSprinttype(r.st), 'Slædetræk: 12,5 kg, kunststof');
+});
+t('slædetræk kræver belastning og underlag', () => assert.strictEqual(L.laesSprinttype({ type: 'slaede', kg: '', underlag: '' }).fejl.length, 2));
+t('anden modstand: kg kan udelades', () => {
+  const r = L.laesSprinttype({ type: 'modstand', hjaelpemiddel: 'Faldskærm', kg: '' });
+  assert.deepStrictEqual(r, { st: { type: 'modstand', hjaelpemiddel: 'Faldskærm' }, fejl: [] });
+  assert.strictEqual(L.beskrivSprinttype(r.st), 'Anden modstand: faldskærm');
+  assert.strictEqual(L.beskrivSprinttype(L.laesSprinttype({ type: 'modstand', hjaelpemiddel: 'Elastik', kg: '5' }).st), 'Anden modstand: elastik, 5 kg');
+});
+t('assisteret: faldskærm er ikke en mulighed', () => assert.strictEqual(L.laesSprinttype({ type: 'assisteret', hjaelpemiddel: 'Faldskærm' }).fejl.length, 1));
+t('assisteret motoriseret 3 kg', () => assert.strictEqual(L.beskrivSprinttype(L.laesSprinttype({ type: 'assisteret', hjaelpemiddel: 'Motoriseret', kg: '3' }).st), 'Assisteret sprint: motoriseret, 3 kg'));
+t('vægtvest 10 kg', () => assert.strictEqual(L.beskrivSprinttype(L.laesSprinttype({ type: 'vest', kg: '10' }).st), 'Vægtvest: 10 kg'));
+t('vægtvest kræver belastning', () => assert.strictEqual(L.laesSprinttype({ type: 'vest', kg: '0' }).fejl.length, 1));
+t('kurveløb: bane eller radius og retning', () => {
+  assert.strictEqual(L.beskrivSprinttype(L.laesSprinttype({ type: 'kurve', bane: '3', radius: '', retning: 'Venstresving' }).st), 'Kurveløb: bane 3, venstresving');
+  assert.strictEqual(L.beskrivSprinttype(L.laesSprinttype({ type: 'kurve', bane: '', radius: '36,5', retning: 'Højresving' }).st), 'Kurveløb: radius 36,5 m, højresving');
+  assert.deepStrictEqual(L.laesSprinttype({ type: 'kurve', bane: '', radius: '', retning: '' }).fejl, ['Skriv bane eller radius.', 'Vælg retning.']);
+  assert.strictEqual(L.laesSprinttype({ type: 'kurve', bane: '2,5', retning: 'Venstresving' }).fejl.length, 1);
+});
+t('almindelig: kort og lang tekst', () => {
+  assert.strictEqual(L.beskrivSprinttype({ type: 'almindelig' }), 'Almindelig (fladt)');
+  assert.strictEqual(L.beskrivSprinttype(undefined, true), 'Almindelig');
+});
+t('indstillinger: standard er almindelig, gemmes og hentes', () => {
+  const lg = lager();
+  assert.deepStrictEqual(L.hentIndstillinger(lg), { sprinttype: { type: 'almindelig' } });
+  L.gemIndstillinger(lg, { sprinttype: { type: 'vest', kg: 10 } });
+  assert.deepStrictEqual(L.hentIndstillinger(lg), { sprinttype: { type: 'vest', kg: 10 } });
+  lg.setItem(L.NOEGLE_INDST, '{ødelagt'); assert.deepStrictEqual(L.hentIndstillinger(lg), { sprinttype: { type: 'almindelig' } });
+});
+t('løb gemmer sprinttype (kopi) og tilløb; uden sprinttype = almindelig', () => {
+  const d = L.hentData(lager());
+  const st = { type: 'bakke', haeldning: 5 };
+  const l = L.tilfoejLoeb(d, { ...gyldigt, sprinttype: st });
+  st.haeldning = 9;
+  assert.deepStrictEqual(l.sprinttype, { type: 'bakke', haeldning: 5 });
+  assert.deepStrictEqual(L.tilfoejLoeb(d, gyldigt).sprinttype, { type: 'almindelig' });
+  assert.strictEqual(L.tilfoejLoeb(d, { ...gyldigt, starttype: 'Flyvende start', tilloeb: 20 }).tilloeb, 20);
+  assert.ok(!('tilloeb' in L.tilfoejLoeb(d, gyldigt)));
+});
+t('flyvende start kræver tilløbsdistance', () => {
+  assert.deepStrictEqual(L.kontrollerLoeb({ ...gyldigt, starttype: 'Flyvende start' }), ['Tilløbsdistance skal være større end 0.']);
+  assert.deepStrictEqual(L.kontrollerLoeb({ ...gyldigt, starttype: 'Flyvende start', tilloeb: 20 }), []);
+});
+
 console.log('\n' + ok + ' test bestået.');

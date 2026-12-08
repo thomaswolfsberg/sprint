@@ -7,6 +7,14 @@
 (ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
 
 ## Senest lavet
+- **Version 0.2.0** (2026-12-08): **Sprinttyper i indstillinger og vaterpas** (2026-12-08). Thomas: "Jeg kunne godt tænke mig en mulighed for at bakke sprint. Måske kunne man bygge en lever funktion til at måle graden af incline." Thomas: "Vi skal også overveje om der er andre sprint typer vi skal have med." Thomas om listen med otte typer: "Jeg tænker alle. Men jeg tænker det skal være i en slags indstillinger. Sådan at man ikke skal vælge det hver gang." Thomas valgte "Ja, byg 0.2.0" til kravene:
+  1. Der kommer en ny fane, "Indstillinger". Her vælger du sprinttype og de tilhørende værdier. Valget gemmes på telefonen og gælder for alle løb, indtil du ændrer det.
+  2. Sprinttyperne er: Almindelig (fladt), Bakkesprint, Nedadbakke-sprint, Slædetræk, Anden modstand, Assisteret sprint, Vægtvest og Kurveløb. Du kan vælge én type ad gangen.
+  3. Felter pr. type: Bakkesprint og nedadbakke-sprint: hældning i grader (vises også i procent), målt med vaterpas-funktionen eller skrevet ind. Slædetræk: belastning i kg og underlag (kunststof, græs, asfalt, andet); skriver du din kropsvægt, vises belastningen også i procent af kropsvægt. Anden modstand: type (elastik, faldskærm, motoriseret) og modstand i kg (kan udelades). Assisteret sprint: type (elastik, motoriseret) og assistance i kg (kan udelades). Vægtvest: belastning i kg. Kurveløb: bane eller radius i meter og retning (venstre- eller højresving).
+  4. Flyvende sprint: Når starttypen "Flyvende start" er valgt under Indtast, kommer der et felt til tilløbsdistance, i stedet for en ekstra sprinttype.
+  5. Vaterpas: Lægger du telefonen på underlaget i løberetningen og trykker "Mål hældning", vises hældningen løbende. Med "Brug" gemmes den. På iPhone skal du give tilladelse til bevægelsessensoren første gang. Præcisionen skal afprøves mod en kendt hældning.
+  6. Under Solo og Indtast står der en kort linje med den valgte sprinttype, fx "Bakkesprint: 5,0° (8,7 %)".
+  7. Hvert løb gemmer sprinttype og værdier. Listen under Passet får en kolonne "Type". Løb, der allerede er gemt, vises som "Almindelig".
 - **Version 0.1.7** (2026-12-08): **Sluk kamera og nyt udseende på vinduet** (2026-12-08). Thomas: "Det virker fint. Jeg kunne godt tænke mig at tænd kamera knappen bliver til en sluk kamera knap når kameraet er tændt. Og popup beskeden skal have et bedre grafisk udtryk og en ok knap til at rydde den." Thomas valgte "Ja, byg 0.1.7" til kravene:
   1. Når kameraet er tændt, hedder knappen "Sluk kamera". Trykker du på den, slukkes kameraet, og knappen hedder "Tænd kamera" igen. Start bliver låst med "Tænd kameraet først".
   2. Kameraknappen kan ikke trykkes, mens tiden kører (fra Start, til tiden er stoppet eller afbrudt), så løbet ikke mister kameraet undervejs.

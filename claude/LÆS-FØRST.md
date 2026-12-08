@@ -33,4 +33,8 @@ Kommer der en fil til eller fra, opdateres listen i samme omgang.
 Ikke aftalt endnu.
 
 ## Datamodel i korte træk
-`{ version: 1, pas: [ { id, start, loeb: [ { id, tidspunkt, distance, tid, mellemtider: [ { distance, tid } ], starttype, pauseSek } ] } ] }`
+Løb (nøgle `sprint.data`): `{ version: 1, pas: [ { id, start, loeb: [ { id, tidspunkt, distance, tid, mellemtider: [ { distance, tid } ], starttype, pauseSek, tilloeb?, sprinttype } ] } ] }`
+- `tilloeb` (m) kun ved flyvende start (fra 0.2.0).
+- `sprinttype` (fra 0.2.0): `{ type, ... }`, hvor type er almindelig, bakke, nedad, slaede, modstand, assisteret, vest eller kurve. Felter: `haeldning` (grader, negativ ved nedad), `kg`, `underlag`, `kropsvaegt`, `hjaelpemiddel`, `bane`, `radius`, `retning`. Løb fra før 0.2.0 har ingen sprinttype og vises som Almindelig.
+
+Indstillinger (nøgle `sprint.indstillinger`, fra 0.2.0): `{ sprinttype }` – gælder for alle nye løb, til den ændres.

@@ -12,6 +12,7 @@
       knap.classList.add('aktiv');
       $('fane-' + knap.dataset.fane).classList.add('aktiv');
       if (knap.dataset.fane === 'pas') visPas();
+      if (knap.dataset.fane !== 'indst') stopMaaling();
     });
   });
 
@@ -56,6 +57,10 @@
     $('ind-mellemtider').appendChild(div);
   }
   $('ind-tilfoej-mellemtid').addEventListener('click', tilfoejMellemtidRaekke);
+  // Tilløbsdistance vises kun ved flyvende start.
+  $('ind-starttype').addEventListener('change', function () {
+    $('ind-tilloeb-felt').style.display = $('ind-starttype').value === 'Flyvende start' ? 'block' : 'none';
+  });
 
   $('ind-gem').addEventListener('click', function () {
     var mellemtider = [];
@@ -67,8 +72,10 @@
       tid: L.laesTal($('ind-tid').value),
       mellemtider: mellemtider,
       starttype: $('ind-starttype').value,
-      pauseSek: L.pauseSekunder($('ind-pause-min').value, $('ind-pause-sek').value)
+      pauseSek: L.pauseSekunder($('ind-pause-min').value, $('ind-pause-sek').value),
+      sprinttype: L.hentIndstillinger(lager).sprinttype
     };
+    if (loeb.starttype === 'Flyvende start') loeb.tilloeb = L.laesTal($('ind-tilloeb').value);
     var fejl = L.kontrollerLoeb(loeb);
     visFejl('ind-fejl', fejl);
     if (fejl.length) { $('ind-besked').textContent = ''; return; }
@@ -90,15 +97,16 @@
     }
     $('pas-info').textContent = 'Pas startet ' + new Date(pas.start).toLocaleString('da-DK') + '.';
     var t = document.createElement('table');
-    t.innerHTML = '<thead><tr><th>#</th><th>Distance</th><th>Tid</th><th>m/s</th><th>Start</th><th>Pause</th><th>Mellemtider</th></tr></thead>';
+    t.innerHTML = '<thead><tr><th>#</th><th>Distance</th><th>Tid</th><th>m/s</th><th>Start</th><th>Type</th><th>Pause</th><th>Mellemtider</th></tr></thead>';
     var tb = document.createElement('tbody');
     pas.loeb.forEach(function (l, i) {
       var tr = document.createElement('tr');
       var mt = (l.mellemtider || []).map(function (m) { return L.visTal(m.distance, 0) + ' m: ' + L.visTal(m.tid, 2) + ' s'; }).join('<br>');
       [String(i + 1), L.visTal(l.distance, 0) + ' m', L.visTal(l.tid, 2) + ' s', L.visTal(L.hastighed(l.distance, l.tid), 2),
-        l.starttype, L.visPause(l.pauseSek), mt].forEach(function (v, k) {
+        l.starttype + (l.tilloeb ? ' (' + L.visTal(l.tilloeb, 0) + ' m tilløb)' : ''), L.beskrivSprinttype(l.sprinttype, true),
+        L.visPause(l.pauseSek), mt].forEach(function (v, k) {
         var td = document.createElement('td');
-        if (k === 6) td.innerHTML = v; else td.textContent = v;
+        if (k === 7) td.innerHTML = v; else td.textContent = v;
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -112,6 +120,144 @@
     L.startNytPas(data);
     L.gemData(lager, data);
     visPas();
+  });
+
+  // ---- Indstillinger: sprinttype ----
+  function fyldValg(id, valg, foerste) {
+    var sel = $(id), gl = sel.value;
+    sel.innerHTML = '';
+    var tom = document.createElement('option');
+    tom.value = ''; tom.textContent = foerste || 'Vælg';
+    sel.appendChild(tom);
+    valg.forEach(function (v) {
+      var o = document.createElement('option');
+      if (typeof v === 'string') { o.value = v; o.textContent = v; } else { o.value = v.id; o.textContent = v.navn; }
+      sel.appendChild(o);
+    });
+    sel.value = gl;
+    if (sel.value !== gl) sel.value = '';
+  }
+  L.SPRINTTYPER.forEach(function (t) {
+    var o = document.createElement('option');
+    o.value = t.id; o.textContent = t.navn;
+    $('st-type').appendChild(o);
+  });
+  fyldValg('st-underlag', L.UNDERLAG);
+  fyldValg('st-retning', L.RETNINGER);
+
+  var KG_TEKST = { slaede: 'Belastning (kg)', vest: 'Belastning (kg)', modstand: 'Modstand (kg), kan udelades', assisteret: 'Assistance (kg), kan udelades' };
+  // Viser kun felterne til den valgte type.
+  function visTypeFelter() {
+    var type = $('st-type').value;
+    document.querySelectorAll('.st-felter').forEach(function (d) {
+      d.style.display = d.dataset.typer.split(' ').indexOf(type) >= 0 ? 'block' : 'none';
+    });
+    if (KG_TEKST[type]) $('st-kg-tekst').textContent = KG_TEKST[type];
+    if (type === 'modstand') fyldValg('st-hjaelpemiddel', L.MODSTAND_TYPER);
+    if (type === 'assisteret') fyldValg('st-hjaelpemiddel', L.ASSIST_TYPER);
+    if (type !== 'bakke' && type !== 'nedad') stopMaaling();
+  }
+  function visProcent() {
+    var g = L.laesTal($('st-haeldning').value);
+    var ord = $('st-type').value === 'nedad' ? 'fald' : 'stigning';
+    $('st-procent').textContent = g > 0 && g < 45 ? '= ' + L.visTal(L.gradTilProcent(g), 1) + ' % ' + ord : '';
+  }
+  $('st-type').addEventListener('change', function () { visTypeFelter(); visProcent(); });
+  $('st-haeldning').addEventListener('input', visProcent);
+
+  // Linjen under Solo og Indtast med den gemte sprinttype.
+  function visValgtType() {
+    var tekst = L.beskrivSprinttype(L.hentIndstillinger(lager).sprinttype);
+    document.querySelectorAll('.valgt-type').forEach(function (p) { p.textContent = tekst; });
+  }
+
+  // Fyld formularen med de gemte indstillinger.
+  (function () {
+    var st = L.hentIndstillinger(lager).sprinttype;
+    $('st-type').value = st.type;
+    visTypeFelter();
+    if (st.haeldning !== undefined) $('st-haeldning').value = L.visTal(Math.abs(st.haeldning), 1);
+    if (st.kg !== undefined) $('st-kg').value = String(st.kg).replace('.', ',');
+    if (st.underlag) $('st-underlag').value = st.underlag;
+    if (st.kropsvaegt !== undefined) $('st-kropsvaegt').value = String(st.kropsvaegt).replace('.', ',');
+    if (st.hjaelpemiddel) $('st-hjaelpemiddel').value = st.hjaelpemiddel;
+    if (st.bane !== undefined) $('st-bane').value = String(st.bane);
+    if (st.radius !== undefined) $('st-radius').value = String(st.radius).replace('.', ',');
+    if (st.retning) $('st-retning').value = st.retning;
+    visProcent();
+    visValgtType();
+  })();
+
+  $('st-gem').addEventListener('click', gemIndst);
+  function gemIndst() {
+    var res = L.laesSprinttype({
+      type: $('st-type').value, haeldning: $('st-haeldning').value, kg: $('st-kg').value,
+      underlag: $('st-underlag').value, kropsvaegt: $('st-kropsvaegt').value, hjaelpemiddel: $('st-hjaelpemiddel').value,
+      bane: $('st-bane').value, radius: $('st-radius').value, retning: $('st-retning').value
+    });
+    visFejl('st-fejl', res.fejl);
+    if (res.fejl.length) { $('st-besked').textContent = ''; return; }
+    var indst = L.hentIndstillinger(lager);
+    indst.sprinttype = res.st;
+    L.gemIndstillinger(lager, indst);
+    visValgtType();
+    $('st-besked').textContent = 'Gemt: ' + L.beskrivSprinttype(res.st) + '.';
+  }
+
+  // ---- Vaterpas: hældning fra telefonens bevægelsessensor ----
+  // Telefonen ligger på underlaget med den lange side i løberetningen; hældningen er vinklen om den korte akse (beta).
+  var MAAL_ANTAL = 10;     // gennemsnit af de seneste målinger, så tallet ikke hopper
+  var maalinger = [];
+  var maalerAktiv = false;
+  var maalTimer = null;
+  function maaling(e) {
+    if (e.beta == null) return;
+    clearTimeout(maalTimer);
+    maalinger.push(Math.abs(e.beta));
+    if (maalinger.length > MAAL_ANTAL) maalinger.shift();
+    var g = maalinger.reduce(function (a, b) { return a + b; }, 0) / maalinger.length;
+    $('st-maaling').textContent = 'Hældning: ' + L.visTal(g, 1) + '° (' + L.visTal(L.gradTilProcent(g), 1) + ' %)';
+    $('st-brug').disabled = false;
+  }
+  function stopMaaling() {
+    if (!maalerAktiv) return;
+    maalerAktiv = false;
+    clearTimeout(maalTimer);
+    window.removeEventListener('deviceorientation', maaling);
+  }
+  function startMaaling() {
+    stopMaaling();
+    maalinger = [];
+    $('st-brug').disabled = true;
+    $('st-maaling').textContent = 'Måler …';
+    maalerAktiv = true;
+    window.addEventListener('deviceorientation', maaling);
+    maalTimer = setTimeout(function () {
+      if (!maalinger.length) { stopMaaling(); $('st-maaling').textContent = 'Telefonen giver ingen målinger fra bevægelsessensoren.'; }
+    }, 3000);
+  }
+  $('st-maal').addEventListener('click', function () {
+    var DOE = window.DeviceOrientationEvent;
+    if (!DOE) { $('st-maaling').textContent = 'Telefonen giver ingen målinger fra bevægelsessensoren.'; return; }
+    // iPhone kræver tilladelse til bevægelsessensoren første gang.
+    if (typeof DOE.requestPermission === 'function') {
+      DOE.requestPermission().then(function (svar) {
+        if (svar === 'granted') startMaaling();
+        else $('st-maaling').textContent = 'Tilladelse til bevægelsessensoren blev ikke givet.';
+      }).catch(function () { $('st-maaling').textContent = 'Tilladelse til bevægelsessensoren blev ikke givet.'; });
+    } else {
+      startMaaling();
+    }
+  });
+  $('st-brug').addEventListener('click', function () {
+    if (!maalinger.length) return;
+    var g = maalinger.reduce(function (a, b) { return a + b; }, 0) / maalinger.length;
+    stopMaaling();
+    $('st-haeldning').value = L.visTal(g, 1);
+    $('st-brug').disabled = true;
+    $('st-maaling').textContent = '';
+    visProcent();
+    gemIndst();
   });
 
   // ---- Solotidtagning ----
@@ -271,7 +417,8 @@
       tid: 1, // pladsholder til kontrollen; den rigtige tid måles
       mellemtider: [],
       starttype: $('solo-starttype').value,
-      pauseSek: L.pauseSekunder($('solo-pause-min').value, $('solo-pause-sek').value)
+      pauseSek: L.pauseSekunder($('solo-pause-min').value, $('solo-pause-sek').value),
+      sprinttype: L.hentIndstillinger(lager).sprinttype
     };
     var forsinkelse = L.laesTal($('solo-forsinkelse').value);
     if (mangler()) return; // knappen er låst, så det sker ikke

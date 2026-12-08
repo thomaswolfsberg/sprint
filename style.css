@@ -4,7 +4,7 @@ header { display: flex; align-items: baseline; gap: .5rem; padding: calc(env(saf
 h1 { margin: 0; font-size: 1.4rem; }
 .version { color: #888; font-size: .8rem; }
 nav { display: flex; border-bottom: 1px solid #333; }
-nav button { flex: 1; background: none; border: none; color: #aaa; padding: .8rem; font-size: 1rem; }
+nav button { flex: 1; background: none; border: none; color: #aaa; padding: .8rem .2rem; font-size: 1rem; }
 nav button.aktiv { color: #fff; border-bottom: 3px solid #e33; }
 main { padding: 1rem; }
 .fane { display: none; }
@@ -39,3 +39,4 @@ th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #333; 
 .vindue-indhold p { margin: .3rem 0; }
 .vindue-indhold .stor-tid { font-size: 3rem; font-weight: bold; margin: .2rem 0 0; }
 .vindue-indhold .fart { font-size: 1.3rem; color: #ccc; margin: 0 0 .6rem; }
+.valgt-type { margin: 0 0 .6rem; color: #ddd; }

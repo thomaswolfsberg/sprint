@@ -24,18 +24,20 @@
   </div>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.1.7</span>
+    <span id="version" class="version">0.2.0</span>
   </header>
 
   <nav>
     <button data-fane="solo" class="aktiv">Solo</button>
     <button data-fane="indtast">Indtast</button>
     <button data-fane="pas">Passet</button>
+    <button data-fane="indst">Indstillinger</button>
   </nav>
 
   <main>
     <!-- Solotidtagning -->
     <section id="fane-solo" class="fane aktiv">
+      <p class="valgt-type"></p>
       <p class="hjaelp">Stil telefonen ved siden af banen ud for mållinjen, så kameraet ser hen over banen, og den røde streg ligger på mållinjen. Tryk på Start, og gå til start. En kort, dyb tone lyder 3 sekunder før start. Når den høje tone lyder, starter tiden. Tiden stopper, når du passerer stregen.</p>
       <label>Distance (m)<input id="solo-distance" inputmode="decimal" autocomplete="off"></label>
       <label>Starttype<select id="solo-starttype"></select></label>
@@ -57,6 +59,7 @@
 
     <!-- Manuel indtastning -->
     <section id="fane-indtast" class="fane">
+      <p class="valgt-type"></p>
       <label>Distance (m)<input id="ind-distance" inputmode="decimal" autocomplete="off"></label>
       <label>Samlet tid (s)<input id="ind-tid" inputmode="decimal" autocomplete="off"></label>
       <fieldset>
@@ -65,6 +68,7 @@
         <button id="ind-tilfoej-mellemtid" type="button">Tilføj mellemtid</button>
       </fieldset>
       <label>Starttype<select id="ind-starttype"></select></label>
+      <label id="ind-tilloeb-felt" style="display: none">Tilløbsdistance (m)<input id="ind-tilloeb" inputmode="decimal" autocomplete="off"></label>
       <div class="raekke">
         <label>Pause før løbet, min<input id="ind-pause-min" inputmode="numeric" value="0"></label>
         <label>sek<input id="ind-pause-sek" inputmode="numeric" value="0"></label>
@@ -79,6 +83,41 @@
       <p id="pas-info"></p>
       <div id="pas-liste"></div>
       <button id="pas-nyt">Nyt pas</button>
+    </section>
+
+    <!-- Indstillinger: sprinttype, gælder for alle løb, til den ændres -->
+    <section id="fane-indst" class="fane">
+      <label>Sprinttype<select id="st-type"></select></label>
+      <div class="st-felter" data-typer="bakke nedad">
+        <label>Hældning (grader)<input id="st-haeldning" inputmode="decimal" autocomplete="off"></label>
+        <p id="st-procent" class="hjaelp"></p>
+        <p class="hjaelp">Læg telefonen på underlaget med den lange side i løberetningen, og tryk på Mål hældning.</p>
+        <div class="knapper">
+          <button id="st-maal" type="button">Mål hældning</button>
+          <button id="st-brug" type="button" disabled>Brug</button>
+        </div>
+        <p id="st-maaling" class="status"></p>
+      </div>
+      <div class="st-felter" data-typer="modstand assisteret">
+        <label>Type<select id="st-hjaelpemiddel"></select></label>
+      </div>
+      <div class="st-felter" data-typer="slaede modstand assisteret vest">
+        <label><span id="st-kg-tekst">Belastning (kg)</span><input id="st-kg" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="st-felter" data-typer="slaede">
+        <label>Underlag<select id="st-underlag"></select></label>
+        <label>Kropsvægt (kg), kan udelades<input id="st-kropsvaegt" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="st-felter" data-typer="kurve">
+        <div class="raekke">
+          <label>Bane<input id="st-bane" inputmode="numeric" autocomplete="off"></label>
+          <label>eller radius (m)<input id="st-radius" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <label>Retning<select id="st-retning"></select></label>
+      </div>
+      <button id="st-gem" class="primaer">Gem indstillinger</button>
+      <p id="st-besked" class="status"></p>
+      <ul id="st-fejl" class="fejl"></ul>
     </section>
   </main>
 

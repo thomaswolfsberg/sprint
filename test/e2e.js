@@ -35,8 +35,60 @@ const assert = require('assert');
   // Passet
   await s.click('nav button[data-fane="pas"]');
   let raekker = await s.$$eval('#pas-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.innerText)));
-  assert.deepStrictEqual(raekker[0], ['1', '30 m', '4,12 s', '7,28', 'Blokstart', '3:00', '10 m: 1,85 s']);
-  ok('passet viser løbet: ' + raekker[0].join(' | '));
+  assert.deepStrictEqual(raekker[0], ['1', '30 m', '4,12 s', '7,28', 'Blokstart', 'Almindelig', '3:00', '10 m: 1,85 s']);
+  ok('passet viser løbet med kolonnen Type: ' + raekker[0].join(' | '));
+  assert.deepStrictEqual(await s.$$eval('#pas-liste th', e => e.map(x => x.textContent)), ['#', 'Distance', 'Tid', 'm/s', 'Start', 'Type', 'Pause', 'Mellemtider']); ok('Passet har kolonnen Type');
+
+  // Indstillinger: sprinttype
+  assert.deepStrictEqual(await s.$$eval('nav button', e => e.map(x => x.textContent)), ['Solo', 'Indtast', 'Passet', 'Indstillinger']); ok('ny fane Indstillinger');
+  assert.deepStrictEqual(await s.$$eval('.valgt-type', e => e.map(x => x.textContent)), ['Almindelig (fladt)', 'Almindelig (fladt)']); ok('Solo og Indtast viser sprinttypen: Almindelig (fladt)');
+  await s.click('nav button[data-fane="indst"]');
+  assert.deepStrictEqual(await s.$$eval('#st-type option', o => o.map(x => x.textContent)),
+    ['Almindelig (fladt)', 'Bakkesprint', 'Nedadbakke-sprint', 'Slædetræk', 'Anden modstand', 'Assisteret sprint', 'Vægtvest', 'Kurveløb']); ok('otte sprinttyper');
+  const synlige = () => s.$$eval('#fane-indst input, #fane-indst select', e => e.filter(x => x.offsetParent !== null).map(x => x.id));
+  const forventet = {
+    almindelig: ['st-type'], bakke: ['st-type', 'st-haeldning'], nedad: ['st-type', 'st-haeldning'],
+    slaede: ['st-type', 'st-kg', 'st-underlag', 'st-kropsvaegt'], modstand: ['st-type', 'st-hjaelpemiddel', 'st-kg'],
+    assisteret: ['st-type', 'st-hjaelpemiddel', 'st-kg'], vest: ['st-type', 'st-kg'], kurve: ['st-type', 'st-bane', 'st-radius', 'st-retning']
+  };
+  for (const [type, felter] of Object.entries(forventet)) {
+    await s.selectOption('#st-type', type);
+    assert.deepStrictEqual(await synlige(), felter, type);
+  }
+  ok('hver type viser kun sine egne felter');
+  await s.selectOption('#st-type', 'modstand');
+  assert.deepStrictEqual(await s.$$eval('#st-hjaelpemiddel option', o => o.map(x => x.value).filter(Boolean)), ['Elastik', 'Faldskærm', 'Motoriseret']);
+  assert.strictEqual(await s.textContent('#st-kg-tekst'), 'Modstand (kg), kan udelades');
+  await s.selectOption('#st-type', 'assisteret');
+  assert.deepStrictEqual(await s.$$eval('#st-hjaelpemiddel option', o => o.map(x => x.value).filter(Boolean)), ['Elastik', 'Motoriseret']);
+  ok('typer og feltnavne for modstand og assisteret sprint');
+  await s.selectOption('#st-type', 'bakke');
+  await s.click('#st-gem');
+  assert.ok((await s.textContent('#st-fejl')).includes('Hældning')); ok('bakkesprint uden hældning afvises: ' + await s.textContent('#st-fejl'));
+  // Vaterpas uden målinger
+  await s.click('#st-maal');
+  await s.waitForTimeout(3300);
+  assert.strictEqual(await s.textContent('#st-maaling'), 'Telefonen giver ingen målinger fra bevægelsessensoren.'); ok('vaterpas uden sensor: ' + await s.textContent('#st-maaling'));
+  // iPhone: tilladelse afvist
+  await s.evaluate(() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('denied'); });
+  await s.click('#st-maal'); await s.waitForTimeout(100);
+  assert.strictEqual(await s.textContent('#st-maaling'), 'Tilladelse til bevægelsessensoren blev ikke givet.'); ok('iPhone uden tilladelse: ' + await s.textContent('#st-maaling'));
+  // iPhone: tilladelse givet, målinger kommer
+  await s.evaluate(() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('granted'); });
+  await s.click('#st-maal'); await s.waitForTimeout(100);
+  await s.evaluate(() => { [4.8, 5.2, -4.9, 5.1, 5.0].forEach(b => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 }))); });
+  assert.strictEqual(await s.textContent('#st-maaling'), 'Hældning: 5,0° (8,7 %)'); ok('vaterpas viser hældningen løbende: ' + await s.textContent('#st-maaling'));
+  await s.click('#st-brug');
+  assert.strictEqual(await s.inputValue('#st-haeldning'), '5,0'); assert.strictEqual(await s.textContent('#st-procent'), '= 8,7 % stigning'); ok('Brug sætter hældningen ind: 5,0° = 8,7 % stigning');
+  assert.strictEqual(await s.textContent('#st-besked'), 'Gemt: Bakkesprint: 5,0° (8,7 %).'); ok('Brug gemmer med det samme: ' + await s.textContent('#st-besked'));
+  await s.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 20, gamma: 0 })));
+  assert.strictEqual(await s.inputValue('#st-haeldning'), '5,0'); ok('målingen stopper efter Brug');
+  await s.selectOption('#st-type', 'nedad'); assert.strictEqual(await s.textContent('#st-procent'), '= 8,7 % fald'); ok('ved nedadbakke står der fald: ' + await s.textContent('#st-procent'));
+  await s.selectOption('#st-type', 'bakke');
+  assert.deepStrictEqual(await s.$$eval('.valgt-type', e => e.map(x => x.textContent)), ['Bakkesprint: 5,0° (8,7 %)', 'Bakkesprint: 5,0° (8,7 %)']); ok('Solo og Indtast viser den gemte sprinttype');
+  await s.reload();
+  assert.strictEqual(await s.textContent('.valgt-type'), 'Bakkesprint: 5,0° (8,7 %)');
+  assert.strictEqual(await s.inputValue('#st-type'), 'bakke'); assert.strictEqual(await s.inputValue('#st-haeldning'), '5,0'); ok('indstillingen huskes efter genindlæsning');
 
   // Solo med falsk kamera
   await s.click('nav button[data-fane="solo"]');
@@ -111,7 +163,7 @@ const assert = require('assert');
 
   await s.click('nav button[data-fane="pas"]');
   raekker = await s.$$eval('#pas-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.innerText)));
-  assert.strictEqual(raekker.length, 2); assert.strictEqual(raekker[1][4], 'Stående start');
+  assert.strictEqual(raekker.length, 2); assert.strictEqual(raekker[1][4], 'Stående start'); assert.strictEqual(raekker[1][5], 'Bakkesprint: 5,0° (8,7 %)');
   ok('soloforsøget står i passet: ' + raekker[1].join(' | '));
 
   // Data overlever genindlæsning
@@ -165,9 +217,23 @@ const assert = require('assert');
   await s.click('#pas-nyt');
   assert.strictEqual(await s.textContent('#pas-info'), 'Ingen løb i passet endnu.'); ok('nyt pas starter tomt');
 
+  // Indtast: flyvende start med tilløbsdistance
+  await s.click('nav button[data-fane="indtast"]');
+  const tilloebVist = () => s.$eval('#ind-tilloeb-felt', e => e.offsetParent !== null);
+  assert.strictEqual(await tilloebVist(), false); ok('tilløbsdistance er skjult ved andre starttyper');
+  await s.fill('#ind-distance', '30'); await s.fill('#ind-tid', '3,10'); await s.selectOption('#ind-starttype', 'Flyvende start');
+  assert.strictEqual(await tilloebVist(), true); ok('tilløbsdistance vises ved flyvende start');
+  await s.click('#ind-gem');
+  assert.ok((await s.textContent('#ind-fejl')).includes('Tilløbsdistance')); ok('flyvende start uden tilløb afvises');
+  await s.fill('#ind-tilloeb', '20'); await s.click('#ind-gem');
+  assert.strictEqual(await s.textContent('#ind-fejl'), '');
+  await s.click('nav button[data-fane="pas"]');
+  raekker = await s.$$eval('#pas-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.innerText)));
+  assert.deepStrictEqual(raekker[0].slice(0, 6), ['1', '30 m', '3,10 s', '9,68', 'Flyvende start (20 m tilløb)', 'Bakkesprint: 5,0° (8,7 %)']); ok('passet: ' + raekker[0].join(' | '));
+
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.1.7')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.2.0')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();
