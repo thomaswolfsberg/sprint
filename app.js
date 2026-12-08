@@ -209,12 +209,41 @@
   var MAAL_ANTAL = 10;     // gennemsnit af de seneste målinger, så tallet ikke hopper
   var maalinger = [];
   var maalerAktiv = false;
+  var retninger = [];      // med fortegn: positiv = telefonens top ligger højest
+  // Vaterpas: rør på langs af skærmen, mærkestreg for hver 5°, op til 20° i hver retning.
+  var VP_MAKS = 20;
+  var VP_PX = 6.5;         // pixel pr. grad
+  var VP_MIDTE = 150;      // midten af røret (røret er 300 px højt)
+  (function () {
+    var roer = $('vp-roer');
+    [-20, -15, -10, -5, 5, 10, 15, 20].forEach(function (g) {
+      var m = document.createElement('div');
+      m.className = 'vp-maerke';
+      m.style.top = (VP_MIDTE - g * VP_PX) + 'px';
+      roer.appendChild(m);
+    });
+    [-1, 1].forEach(function (s) { // to streger om midten, boblen står mellem dem
+      var m = document.createElement('div');
+      m.className = 'vp-midte';
+      m.style.top = (VP_MIDTE + s * 15) + 'px';
+      roer.appendChild(m);
+    });
+  })();
+  function visBoble(g) {
+    var v = Math.max(-VP_MAKS, Math.min(VP_MAKS, g));
+    var b = $('vp-boble');
+    b.style.top = (VP_MIDTE - v * VP_PX) + 'px';
+    b.hidden = false;
+  }
   var maalTimer = null;
   function maaling(e) {
     if (e.beta == null) return;
     clearTimeout(maalTimer);
     maalinger.push(Math.abs(e.beta));
     if (maalinger.length > MAAL_ANTAL) maalinger.shift();
+    retninger.push(e.beta);
+    if (retninger.length > MAAL_ANTAL) retninger.shift();
+    visBoble(retninger.reduce(function (a, b) { return a + b; }, 0) / retninger.length);
     var g = maalinger.reduce(function (a, b) { return a + b; }, 0) / maalinger.length;
     $('st-maaling').textContent = 'Hældning: ' + L.visTal(g, 1) + '° (' + L.visTal(L.gradTilProcent(g), 1) + ' %)';
     $('st-brug').disabled = false;
@@ -222,14 +251,18 @@
   function stopMaaling() {
     if (!maalerAktiv) return;
     maalerAktiv = false;
+    $('st-vaterpas').hidden = true;
     clearTimeout(maalTimer);
     window.removeEventListener('deviceorientation', maaling);
   }
   function startMaaling() {
     stopMaaling();
     maalinger = [];
+    retninger = [];
     $('st-brug').disabled = true;
     $('st-maaling').textContent = 'Måler …';
+    $('vp-boble').hidden = true;
+    $('st-vaterpas').hidden = false;
     maalerAktiv = true;
     window.addEventListener('deviceorientation', maaling);
     maalTimer = setTimeout(function () {

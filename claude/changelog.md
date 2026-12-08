@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Kunne man give vaterpas funktionen en udvidelse så man kan se hældning grafisk som et vaterpas?"
+- "Ja, byg 0.3.0" til de fem punkter:
+  1. Når du trykker "Mål hældning", vises et vaterpas lige under knapperne: et aflangt rør med en boble, som flytter sig, når hældningen ændrer sig. Gradtallet og procenten står under røret, som nu.
+  2. Røret står på langs af skærmen (fra top til bund), fordi telefonen skal ligge med den lange side i løberetningen. Så flytter boblen sig i samme retning som hældningen, ligesom på et rigtigt vaterpas.
+  3. Boblen søger mod den højeste ende, som på et rigtigt vaterpas. Ligger telefonen fladt, står boblen i midten mellem to streger.
+  4. Røret har en mærkestreg for hver 5° og går op til 20° i hver retning. Er hældningen større, bliver boblen stående i enden.
+  5. Med "Brug" gemmes hældningen som nu, og vaterpasset forsvinder igen. Resten er uændret.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: vaterpas (rør og boble) lige under knapperne "Mål hældning" og "Brug", over gradtallet. Skjult, indtil der måles. Version 0.3.0.
+- `app.js`: mærkestreger for ±5, 10, 15 og 20° og to streger om midten tegnes ved start. Hver måling flytter boblen efter gennemsnittet af de seneste 10 målinger med fortegn (toppen af telefonen højest = boblen mod toppen). Boblen holdes ved ±20°. Vaterpasset vises ved "Mål hældning" (boblen først ved første måling) og skjules, når målingen stopper (Brug, ingen målinger efter 3 s, fanen skiftes, anden sprinttype).
+- `style.css`: udseende for rør, streger og boble.
+- `sw.js`: cache `sprint-0.3.0`.
+- `test/e2e.js`: 11 nye test af vaterpasset; versionen i cachetesten er 0.3.0.
+
+**Ikke bestilt:** (tom)
+
+**Test:** logik 45 bestået, ende-til-ende 83 OK, opdatering bestået.
+
+**Uafhængig kontrol:** Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen.
+
 ## 0.2.0 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

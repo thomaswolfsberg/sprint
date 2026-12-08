@@ -7,6 +7,12 @@
 (ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
 
 ## Senest lavet
+- **Version 0.3.0** (2026-12-08): **Vaterpas vist grafisk**. Thomas: "Kunne man give vaterpas funktionen en udvidelse så man kan se hældning grafisk som et vaterpas?" Thomas valgte "Ja, byg 0.3.0" til kravene:
+  1. Når du trykker "Mål hældning", vises et vaterpas lige under knapperne: et aflangt rør med en boble, som flytter sig, når hældningen ændrer sig. Gradtallet og procenten står under røret, som nu.
+  2. Røret står på langs af skærmen (fra top til bund), fordi telefonen skal ligge med den lange side i løberetningen. Så flytter boblen sig i samme retning som hældningen, ligesom på et rigtigt vaterpas.
+  3. Boblen søger mod den højeste ende, som på et rigtigt vaterpas. Ligger telefonen fladt, står boblen i midten mellem to streger.
+  4. Røret har en mærkestreg for hver 5° og går op til 20° i hver retning. Er hældningen større, bliver boblen stående i enden.
+  5. Med "Brug" gemmes hældningen som nu, og vaterpasset forsvinder igen. Resten er uændret.
 - **Version 0.2.0** (2026-12-08): **Sprinttyper i indstillinger og vaterpas** (2026-12-08). Thomas: "Jeg kunne godt tænke mig en mulighed for at bakke sprint. Måske kunne man bygge en lever funktion til at måle graden af incline." Thomas: "Vi skal også overveje om der er andre sprint typer vi skal have med." Thomas om listen med otte typer: "Jeg tænker alle. Men jeg tænker det skal være i en slags indstillinger. Sådan at man ikke skal vælge det hver gang." Thomas valgte "Ja, byg 0.2.0" til kravene:
   1. Der kommer en ny fane, "Indstillinger". Her vælger du sprinttype og de tilhørende værdier. Valget gemmes på telefonen og gælder for alle løb, indtil du ændrer det.
   2. Sprinttyperne er: Almindelig (fladt), Bakkesprint, Nedadbakke-sprint, Slædetræk, Anden modstand, Assisteret sprint, Vægtvest og Kurveløb. Du kan vælge én type ad gangen.

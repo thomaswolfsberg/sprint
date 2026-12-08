@@ -66,8 +66,11 @@ const assert = require('assert');
   await s.click('#st-gem');
   assert.ok((await s.textContent('#st-fejl')).includes('Hældning')); ok('bakkesprint uden hældning afvises: ' + await s.textContent('#st-fejl'));
   // Vaterpas uden målinger
-  await s.click('#st-maal');
-  await s.waitForTimeout(3300);
+  assert.strictEqual(await s.isVisible('#st-vaterpas'), false); ok('vaterpasset er skjult før måling');
+  await s.click('#st-maal'); await s.waitForTimeout(100);
+  assert.strictEqual(await s.isVisible('#st-vaterpas'), true); assert.strictEqual(await s.isVisible('#vp-boble'), false); ok('vaterpasset vises ved Mål hældning (boblen først ved første måling)');
+  await s.waitForTimeout(3200);
+  assert.strictEqual(await s.isVisible('#st-vaterpas'), false); ok('vaterpasset skjules, når der ingen målinger kommer');
   assert.strictEqual(await s.textContent('#st-maaling'), 'Telefonen giver ingen målinger fra bevægelsessensoren.'); ok('vaterpas uden sensor: ' + await s.textContent('#st-maaling'));
   // iPhone: tilladelse afvist
   await s.evaluate(() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('denied'); });
@@ -78,7 +81,30 @@ const assert = require('assert');
   await s.click('#st-maal'); await s.waitForTimeout(100);
   await s.evaluate(() => { [4.8, 5.2, -4.9, 5.1, 5.0].forEach(b => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 }))); });
   assert.strictEqual(await s.textContent('#st-maaling'), 'Hældning: 5,0° (8,7 %)'); ok('vaterpas viser hældningen løbende: ' + await s.textContent('#st-maaling'));
+  // Boblen: gennemsnit med fortegn (4,8+5,2-4,9+5,1+5,0)/5 = 3,04° -> 150 - 3,04*6,5 = 130,24 px (mod toppen = højeste ende)
+  const vpGeo = async () => s.evaluate(() => { const r = document.getElementById('vp-roer').getBoundingClientRect(); const b = document.getElementById('vp-boble').getBoundingClientRect(); return { roer: r, midt: b.top + b.height / 2 - r.top - 2 }; });
+  await s.waitForTimeout(300);
+  let geo = await vpGeo();
+  assert.ok(Math.abs(geo.midt - 130.24) < 0.6, geo.midt); ok('boblen flytter sig mod toppen ved positiv hældning: ' + geo.midt.toFixed(1) + ' px fra rørets top');
+  assert.ok(geo.roer.height > geo.roer.width * 4); ok('røret står på langs af skærmen: ' + geo.roer.width + ' x ' + geo.roer.height + ' px');
+  await s.click('#st-maal'); await s.waitForTimeout(100);
+  await s.evaluate(() => { for (let i = 0; i < 10; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 0, gamma: 0 })); });
+  await s.waitForTimeout(300); geo = await vpGeo();
+  assert.ok(Math.abs(geo.midt - 150) < 0.6, geo.midt); ok('fladt: boblen står i midten: ' + geo.midt.toFixed(1) + ' px');
+  const midter = await s.$$eval('.vp-midte', e => e.map(x => parseFloat(x.style.top)));
+  assert.deepStrictEqual(midter, [135, 165]); ok('to streger om midten (135 og 165 px)');
+  const maerker = await s.$$eval('.vp-maerke', e => e.map(x => parseFloat(x.style.top)));
+  assert.deepStrictEqual(maerker, [280, 247.5, 215, 182.5, 117.5, 85, 52.5, 20]); ok('mærkestreg for hver 5° op til 20° i hver retning');
+  await s.evaluate(() => { for (let i = 0; i < 10; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: -6, gamma: 0 })); });
+  await s.waitForTimeout(300); geo = await vpGeo();
+  assert.ok(Math.abs(geo.midt - 189) < 0.6, geo.midt); assert.strictEqual(await s.textContent('#st-maaling'), 'Hældning: 6,0° (10,5 %)'); ok('negativ hældning: boblen mod bunden (' + geo.midt.toFixed(1) + ' px), tallet uden fortegn');
+  await s.evaluate(() => { for (let i = 0; i < 10; i++) window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 35, gamma: 0 })); });
+  await s.waitForTimeout(300); geo = await vpGeo();
+  assert.ok(Math.abs(geo.midt - 20) < 0.6, geo.midt); ok('over 20°: boblen bliver i enden (' + geo.midt.toFixed(1) + ' px)');
+  await s.click('#st-maal'); await s.waitForTimeout(100);
+  await s.evaluate(() => { [4.8, 5.2, -4.9, 5.1, 5.0].forEach(b => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 }))); });
   await s.click('#st-brug');
+  assert.strictEqual(await s.isVisible('#st-vaterpas'), false); ok('vaterpasset forsvinder ved Brug');
   assert.strictEqual(await s.inputValue('#st-haeldning'), '5,0'); assert.strictEqual(await s.textContent('#st-procent'), '= 8,7 % stigning'); ok('Brug sætter hældningen ind: 5,0° = 8,7 % stigning');
   assert.strictEqual(await s.textContent('#st-besked'), 'Gemt: Bakkesprint: 5,0° (8,7 %).'); ok('Brug gemmer med det samme: ' + await s.textContent('#st-besked'));
   await s.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 20, gamma: 0 })));
@@ -233,7 +259,7 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.2.0')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.3.0')); ok('offline-cache oprettet: ' + cache.join(','));
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();
