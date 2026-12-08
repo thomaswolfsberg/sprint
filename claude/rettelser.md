@@ -3,7 +3,18 @@
 ## Ventende
 (ingen)
 
+## Mulige rettelser (fundet af kontrollen, ikke bestilt)
+- Trykkes "Tænd kamera" igen, kan Start trykkes, mens kameraet starter op.
+- Trykkes "Tænd kamera" under et løb, og fejler kameraet, fortsætter løbet uden kamera.
+
 ## Senest lavet
+- **Version 0.1.6** (2026-12-08): **Start låst, til alt er udfyldt; beskeder i vindue midt på skærmen** (2026-12-08). Thomas: "Jeg kan ikke lide løsningen med dropdown menuen som den er nu. Lad os arbejde på en anden løsning til fejlbeskeder". Thomas: "Så er det som et krav om udfyldelse før man kan trykke start, i stedet for fejl beskeder." Thomas: "Ja beskeder og rullegardin skal fjernes. [...] Jeg forslår beskeden kameraet er tændt fjernes da man kan se at kameraet er tændt. Resultatet bliver til en popup besked midt på skærmen man skal trykke væk." Thomas valgte "Ja, byg 0.1.6" til kravene:
+  1. Start-knappen er låst (grå), indtil alt er i orden. Imens viser knappen det første, der mangler, i denne rækkefølge: "Tænd kameraet først", "Udfyld distance", "Vælg starttype", "Ret pausen" og "Ret tid til at komme på plads". Teksten skifter med det samme, når du udfylder et felt. Når alt er i orden, står der "Start".
+  2. Fanen "Beskeder" og pop op'en fra toppen fjernes helt.
+  3. Beskeden "Kameraet er tændt" fjernes.
+  4. Resultatet (tid, m/s og "Løbet er gemt i passet") vises i et vindue midt på skærmen. Det bliver stående, til du trykker det væk.
+  5. "Afbrudt. Løbet er ikke gemt." og fejl med kamera eller lyd vises i samme slags vindue midt på skærmen, som du også trykker væk.
+  6. Nedtællingen i knappen og kamerabilledets placering er uændrede.
 - **Version 0.1.5** (2026-12-08): **Appen skal hente de nye filer ved en ny version** (2026-12-08). Thomas: "Det virker ikke til at den nyeste version er aktiv". Fundet: ved en ny version henter sw.js filerne gennem telefonens egen cache, hvor GitHub Pages lader filer ligge i op til 10 minutter (max-age=600). Gamle filer kan derfor blive gemt som den nye version. Thomas valgte "Ja, lav version 0.1.5" til: "Skal jeg rette, så appen altid henter de nye filer ved en ny version?" Aftalt: Kun måden, appen henter filer på ved en ny version, rettes.
 - **Version 0.1.4** (2026-12-08): **Større Beskeder-fane, der kan trykkes og trækkes** (2026-12-08). Thomas: "Det virker fint men hvis man skal kunne trække dropdown menuen ned på.min telefon skal der være mere at trække i. Lige nu kan jeg ikke trække den ned fordi jeg trækker telefonens dropdown menu ned i stedet." Thomas valgte "Ja, lav version 0.1.4" til: Bjælken bliver til en lille fane øverst til højre, ca. 1 cm høj, med teksten "Beskeder". Den viser beskederne ved tryk og ved træk nedad. Intet andet ændres.
 - **Version 0.1.3** (2026-12-08): **Beskeder under Solo som pop op** (2026-12-08). Thomas om 0.1.2: "Men jeg er ikke udpræget fan af at billedet fra kameraet bliver overskrevet af beskeder og derfor bliver mindre." Thomas: "Hvad med en slags pulldown menu med beseder? Sådan at når beskeden kommer står den kortvarigt som en slags pop up besked hvor pull down menuen kort viser sig selv i toppen af skærmen?" Thomas valgte "Ja, byg 0.1.3" til kravene:

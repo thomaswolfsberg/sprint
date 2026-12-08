@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.6 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Jeg kan ikke lide løsningen med dropdown menuen som den er nu. Lad os arbejde på en anden løsning til fejlbeskeder"
+- "Så er det som et krav om udfyldelse før man kan trykke start, i stedet for fejl beskeder."
+- "Ja beskeder og rullegardin skal fjernes. [...] Jeg forslår beskeden kameraet er tændt fjernes da man kan se at kameraet er tændt. Resultatet bliver til en popup besked midt på skærmen man skal trykke væk."
+- "Ja, byg 0.1.6" til de seks punkter i rettelser.md.
+
+**Ændret i koden (ud fra diff'en):**
+- `app.js`: Start er låst, til alt er i orden, og knappen viser det første, der mangler ("Tænd kameraet først", "Udfyld distance", "Vælg starttype", "Ret pausen", "Ret tid til at komme på plads"). Teksten opdateres ved hver ændring i felterne. Pop op fra toppen, fanen "Beskeder" og "Kameraet er tændt" fjernet. Resultat, "Afbrudt …" og fejl med kamera eller lyd vises i et vindue midt på skærmen, der lukkes ved tryk.
+- `index.html`: fanen og pop op'en erstattet af vinduet. Version 0.1.6.
+- `style.css`: regler for fanen og pop op'en erstattet af regler for vinduet.
+- `sw.js`: cache `sprint-0.1.6`.
+- `test/e2e.js`: test af låst Start med alle fem tekster, vinduet og de fjernede elementer.
+
+**Ikke bestilt:** (tom)
+
+**Test:** 27 af 27 logiktest, 42 af 42 browsertest og 4 af 4 opdateringstest bestået. Uafhængig kontrol: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen, der bryder et krav. Den nævnte to små huller fra tidligere versioner (se rettelser.md, mulige rettelser). Ikke testet på en rigtig telefon.
+
 ## 0.1.5 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**
