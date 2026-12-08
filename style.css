@@ -22,6 +22,14 @@ button.primaer { background: #e33; border-color: #e33; width: 100%; margin-top: 
 .knapper { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0; }
 .kamera { position: relative; background: #000; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; }
 .kamera video { width: 100%; height: 100%; object-fit: cover; }
+/* Solo: siden fylder præcis skærmen; kamerabilledet tager den plads, der er tilbage */
+body:has(#fane-solo.aktiv) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+body:has(#fane-solo.aktiv) main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body:has(#fane-solo.aktiv) #fane-solo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body:has(#fane-solo.aktiv) #fane-solo .kamera { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+/* Solo: de tre knapper altid på én række, lige brede; lang tekst deler sig inde i knappen */
+#fane-solo .knapper { flex-wrap: nowrap; }
+#fane-solo .knapper button { flex: 1 1 0; min-width: 0; padding-left: .4rem; padding-right: .4rem; }
 .streg { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #e33; }
 .status { color: #ccc; min-height: 1.2em; }
 .resultat { font-size: 2rem; font-weight: bold; }

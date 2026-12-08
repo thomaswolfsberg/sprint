@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.3 (2026-12-08)
+
+**Bestilt (Thomas' ord og valg):**
+- "Når jeg er på solo siden kan jeg scrolle lidt op og ned i appen fordi den lige præcis er større end skærmen. Det virker unødvendigt."
+- "Ja, byg 0.3.3" til de tre punkter:
+  1. De tre knapper står altid på én række og er lige brede. Er en tekst for lang, deler den sig på to linjer inde i knappen.
+  2. Kamerabilledet fylder den plads, der er tilbage, så Solo-siden aldrig bliver højere end skærmen. Billedet bliver derfor lidt lavere end nu. Det har stadig fuld bredde, og den røde streg står midt i.
+  3. De andre sider er uændrede.
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: felterne over kameraet på Solo er samlet i `<div class="solo-top">` (så afstandene er uændrede). Version 0.3.3.
+- `style.css`: når Solo er åben, fylder siden præcis skærmhøjden, og kamerabilledet tager resten af højden (reglerne gælder kun, når Solo er åben). Solo-knapperne står på én række, lige brede, med mindre vandret polstring (.4rem), så teksten højst deler sig på to linjer.
+- `sw.js`: cache `sprint-0.3.3`.
+- `app.js`: uændret.
+- `test/e2e.js`: test af sidehøjde, knaprække og kamerahøjde ved 411x914, 411x870 og 393x851; versionen i cachetesten er 0.3.3.
+
+**Ikke bestilt:** (tom)
+
+**Målt kamerahøjde (før 284 px):** 411x914: 267 px. 411x870: 223 px. 393x851: 169 px (før 271).
+
+**Test:** logik 45 bestået, ende-til-ende 106 OK, opdatering bestået.
+
+**Uafhængig kontrol:** 1. runde: mindstehøjde 120 px på kameraet var ikke bestilt (fjernet); uden `:has()` mistede kameraet sit 4:3-forhold (rettet). 2. runde: felterne over kameraet rykkede fra hinanden (rettet med `solo-top`). 3. runde: Mangler: ingen. Ikke bestilt: ingen. Fejl: ingen.
+
 ## 0.3.2 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

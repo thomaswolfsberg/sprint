@@ -273,7 +273,21 @@ const assert = require('assert');
 
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.3.2')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.3.3')); ok('offline-cache oprettet: ' + cache.join(','));
+
+  // Solo-siden passer i skærmen (0.3.3)
+  for (const [w, h] of [[411, 914], [411, 870], [393, 851]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    const sp = await ctx.newPage(); await sp.goto(url);
+    const m = await sp.evaluate(() => { const k = document.querySelector('#fane-solo .kamera').getBoundingClientRect(); const kn = [...document.querySelectorAll('#fane-solo .knapper button')].map(x => x.getBoundingClientRect()); return { doc: document.documentElement.scrollHeight, vh: innerHeight, k, kn, start: document.getElementById('solo-start').textContent }; });
+    assert.strictEqual(m.doc, m.vh, JSON.stringify(m)); ok(w + ' x ' + h + ': Solo-siden er ikke højere end skærmen (' + m.doc + ' px)');
+    assert.strictEqual(m.start, 'Tænd kameraet først');
+    assert.ok(m.kn.every(r => Math.round(r.top) === Math.round(m.kn[0].top) && Math.abs(r.width - m.kn[0].width) < 1), JSON.stringify(m.kn)); ok(w + ' x ' + h + ': de tre knapper står på én række og er lige brede (' + Math.round(m.kn[0].width) + ' px), også når Start viser "Tænd kameraet først"');
+    assert.ok(Math.abs(m.kn[0].top - m.k.bottom - 9.6) < 1); ok(w + ' x ' + h + ': kamerabilledet fylder pladsen over knapperne: ' + Math.round(m.k.width) + ' x ' + Math.round(m.k.height) + ' px');
+    await sp.click('nav button[data-fane="pas"]');
+    assert.strictEqual(await sp.evaluate(() => getComputedStyle(document.body).display), 'block'); ok(w + ' x ' + h + ': de andre sider er uændrede');
+    await ctx.close();
+  }
 
   assert.deepStrictEqual(fejl, []); ok('ingen fejl i konsollen');
   await b.close();

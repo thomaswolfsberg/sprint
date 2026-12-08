@@ -4,9 +4,14 @@
 (ingen)
 
 ## Mulige rettelser (fundet af kontrollen, ikke bestilt)
-(ingen; begge huller fra 0.1.6 er lukket af 0.1.7)
+- På meget små skærme (fx 360 x 640) bliver Solo-kamerabilledet 0 px højt i 0.3.3. En mindstehøjde blev fjernet, fordi den ikke var bestilt.
+- På meget høje skærme bliver Solo-kamerabilledet højere end 4:3 (intet loft).
 
 ## Senest lavet
+- **Version 0.3.3** (2026-12-08): **Solo-siden passer i skærmen**. Thomas: "Når jeg er på solo siden kan jeg scrolle lidt op og ned i appen fordi den lige præcis er større end skærmen. Det virker unødvendigt." Thomas valgte "Ja, byg 0.3.3":
+  1. De tre knapper står altid på én række og er lige brede. Er en tekst for lang, deler den sig på to linjer inde i knappen.
+  2. Kamerabilledet fylder den plads, der er tilbage, så Solo-siden aldrig bliver højere end skærmen. Billedet bliver derfor lidt lavere end nu. Det har stadig fuld bredde, og den røde streg står midt i.
+  3. De andre sider er uændrede.
 - **Version 0.3.2** (2026-12-08): **Brug-knappen følger tallene**. Thomas: "Knappen hvor man fastlåser målingen skal også følge tallenes retning. Ellers er den svær at ramme." Thomas valgte "Ja, byg 0.3.2":
   1. "Brug" flyttes fra rækken ved "Mål hældning" og står i stedet lige til højre for tallet, langs den grønne stang.
   2. Knappen er drejet på samme måde som tallet, så du kan læse den fra telefonens højre side.

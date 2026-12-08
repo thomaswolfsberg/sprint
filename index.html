@@ -24,7 +24,7 @@
   </div>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.3.2</span>
+    <span id="version" class="version">0.3.3</span>
   </header>
 
   <nav>
@@ -37,6 +37,7 @@
   <main>
     <!-- Solotidtagning -->
     <section id="fane-solo" class="fane aktiv">
+      <div class="solo-top">
       <p class="valgt-type"></p>
       <p class="hjaelp">Stil telefonen ved siden af banen ud for mållinjen, så kameraet ser hen over banen, og den røde streg ligger på mållinjen. Tryk på Start, og gå til start. En kort, dyb tone lyder 3 sekunder før start. Når den høje tone lyder, starter tiden. Tiden stopper, når du passerer stregen.</p>
       <label>Distance (m)<input id="solo-distance" inputmode="decimal" autocomplete="off"></label>
@@ -46,6 +47,7 @@
         <label>sek<input id="solo-pause-sek" inputmode="numeric" value="0"></label>
       </div>
       <label>Tid til at komme på plads (sek)<input id="solo-forsinkelse" inputmode="numeric" value="30"></label>
+      </div>
       <div class="kamera">
         <video id="video" playsinline muted></video>
         <div class="streg"></div>
