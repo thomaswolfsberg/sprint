@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.0 (2026-12-12)
+
+**Bestilt (Thomas' ord og valg):**
+- "Kunne man tilføje en funktion der forslår et sprint træning program?" / "Jeg mener at anbefalinger skal bygge på evidens." (ingen kilder i appen) / "Lad os starte med den funktion".
+- "Ja, alle 12" (principperne), "Ja, som foreslået" (fem oplysninger og plan for 4 uger).
+- Om Nordic hamstring: "Det virker underligt at have en styrke øvelse med lige pludselig". "Jeg kunne godt tænke mig det kun var reel sprint træning i appen. Det vil f.eks. give mere mening hvis der var sprint tekniktræning."
+- "Skal vi bygge det vi allerede har gennem gået først?"
+
+**Ændret i koden (ud fra diff'en):**
+- `index.html`: ny fane "Program" med niveau, fokus, periode, konkurrencedato (kun ved nedtrapning), træningsdage pr. uge, udstyr (slæde, bakke, startblok, bane eller anden lang, flad strækning), knappen "Lav forslag", fejlliste og plan. Version 0.4.0.
+- `logik.js`: tal for de tre niveauer, ugeplan for 2-6 dage (2 eller 3 hårde pas, mindst 48 t imellem), hårde pas efter fokus, tempo- og teknikpas på de lette dage (skifter fra uge til uge), teknikøvelser med ydre fokuspunkt, kontrol af valgene, uge 1-3 med stigende volumen inden for intervallerne, let uge 4 (30-50 % mindre end uge 3, mål 40 %), nedtrapning fra i dag til konkurrencedagen (højst 3 uger, 40-60 % mindre end uge 3, kun pas før konkurrencedagen, med dato), intet over 60 m uden bane, modstand kun i forberedelse og kun med slæde/bakke, lagring under nøglen `sprint.program`.
+- `app.js`: fanen Program: udfylder valg, laver og viser planen, gemmer den og viser det gemte forslag ved start. Besked, hvis der ingen træningsdage er før konkurrencen.
+- `style.css`: nye klasser til afkrydsning og planens kort. `sw.js`: cache `sprint-0.4.0`.
+- `test/logik.test.js`: 18 nye test af programmet. `test/e2e.js`: fem faner, test af fanen Program, cache 0.4.0.
+- `claude/LÆS-FØRST.md`: fanerne og datamodellen for `sprint.program`.
+
+**Ikke bestilt:** (tom)
+
+**Test:** logik 63 bestået, ende-til-ende 113 OK, opdatering bestået. Ikke testet på Thomas' egne data (ingen backup; funktionen bruger en ny nøgle og rører ikke løb og indstillinger).
+
+**Uafhængig kontrol (3 runder):** 1. runde fandt: volumen over intervallerne ved afrunding, elite flyvende 30 + 40 m uden bane, nedtrapning uden for 40-60 %, pas på/efter konkurrencedagen, "15-30 %" ikke bestilt, kropsrettede fokuspunkter, teknik uden intensitet. 2. runde fandt: volumen steg ikke hver uge, teknik uden % af topfart, tom uge ved nedtrapning. 3. runde: Mangler ingen, Ikke bestilt ingen, Fejl ingen; bemærkning om at felterne blev sat tilbage ved faneskift (rettet: det gemte forslag vises kun ved start). Alt rettet.
+
+**Kendte begrænsninger:** I få kombinationer står volumen stille en uge, fordi der kun er 1-2 mulige antal i intervallet (fx elite tempo med bane 6 × 300 m alle tre uger). Begynder specifik hastighedsudholdenhed (2-3 gentagelser) kan ikke ramme 40-60 % ved nedtrapning.
+
 ## 0.3.4 (2026-12-08)
 
 **Bestilt (Thomas' ord og valg):**

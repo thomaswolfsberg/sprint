@@ -3,11 +3,15 @@
 ## Ventende
 (ingen)
 
+## Til senere (ikke bestilt endnu)
+- **Fælles dataformat for træningspas** (2026-12-12). Thomas: "Så kan du skrive det på listen til senere." Idé: et fælles format for træningspas (dato, app, type, indhold, evt. belastning), så Sprint senere kan arbejde sammen med hans andre apps via en hub med kalender. Skal ikke bygges nu.
+
 ## Mulige rettelser (fundet af kontrollen, ikke bestilt)
 - På meget små skærme (fx 360 x 640) bliver Solo-kamerabilledet 0 px højt i 0.3.3. En mindstehøjde blev fjernet, fordi den ikke var bestilt.
 - På meget høje skærme bliver Solo-kamerabilledet højere end 4:3 (intet loft).
 
 ## Senest lavet
+- **Version 0.4.0** (2026-12-12): **Forslag til sprintprogram**. (2026-12-09). Thomas: "Kunne man tilføje en funktion der forslår et sprint træning program?" "Jeg mener at anbefalinger skal bygge på evidens." (ingen kilder i appen). "Lad os starte med den funktion". Aftalt: Thomas valgte "Ja, alle 12" til de 12 principper (intensitet ≥95 % eller <70 %; pauser, volumen, hyppighed ≥48 t, niveau, progression 2:1/3:1, nedtrapning, modstand, assisteret, Nordic hamstring + løb tæt på topfart, styrke 2-3/uge, plyometri). Thomas valgte "Ja, som foreslået" til fem oplysninger (niveau, fokus, periode, dage/uge 2-6, udstyr) og plan for 4 uger. Thomas om krav 10 (Nordic): "Det virker underligt at have en styrke øvelse med lige pludselig". Thomas: "Jeg kunne godt tænke mig det kun var reel sprint træning i appen. Det vil f.eks. give mere mening hvis der var sprint tekniktræning." Rettede krav sendt 2026-12-12 (kun sprint og teknik; styrke, plyometri og Nordic ude; nyt krav 10 om teknik). Thomas: "Skal vi bygge det vi allerede har gennem gået først?" Bygges som 0.4.0. Bygget: ny fane "Program".
 - **Version 0.3.4** (2026-12-08): **Nyt ikon**. Thomas: "Lav et lignende ikon". Claudes eget forslag blev afvist ("Nej, der skal rettes"). Thomas: "Brug det vedhæftede" og "Det er fordi jeg har købt det. Kom videre." Hans købte billede (1254 x 1254) er nedskaleret til icon-192.png og icon-512.png. Kun ikonet er ændret.
 - **Version 0.3.3** (2026-12-08): **Solo-siden passer i skærmen**. Thomas: "Når jeg er på solo siden kan jeg scrolle lidt op og ned i appen fordi den lige præcis er større end skærmen. Det virker unødvendigt." Thomas valgte "Ja, byg 0.3.3":
   1. De tre knapper står altid på én række og er lige brede. Er en tekst for lang, deler den sig på to linjer inde i knappen.

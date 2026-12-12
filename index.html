@@ -24,7 +24,7 @@
   </div>
   <header>
     <h1>Sprint</h1>
-    <span id="version" class="version">0.3.4</span>
+    <span id="version" class="version">0.4.0</span>
   </header>
 
   <nav>
@@ -32,6 +32,7 @@
     <button data-fane="indtast">Indtast</button>
     <button data-fane="pas">Passet</button>
     <button data-fane="indst">Indstillinger</button>
+    <button data-fane="program">Program</button>
   </nav>
 
   <main>
@@ -120,6 +121,21 @@
       <button id="st-gem" class="primaer">Gem indstillinger</button>
       <p id="st-besked" class="status"></p>
       <ul id="st-fejl" class="fejl"></ul>
+    </section>
+    <!-- Forslag til sprintprogram -->
+    <section id="fane-program" class="fane">
+      <label>Niveau<select id="pr-niveau"></select></label>
+      <label>Fokus<select id="pr-fokus"></select></label>
+      <label>Periode<select id="pr-periode"></select></label>
+      <label id="pr-dato-felt" style="display: none">Konkurrencedato<input id="pr-dato" type="date"></label>
+      <label>Træningsdage pr. uge<select id="pr-dage"></select></label>
+      <fieldset>
+        <legend>Udstyr og underlag, du har</legend>
+        <div id="pr-udstyr"></div>
+      </fieldset>
+      <button id="pr-lav" class="primaer">Lav forslag</button>
+      <ul id="pr-fejl" class="fejl"></ul>
+      <div id="pr-plan"></div>
     </section>
   </main>
 

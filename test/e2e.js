@@ -40,7 +40,7 @@ const assert = require('assert');
   assert.deepStrictEqual(await s.$$eval('#pas-liste th', e => e.map(x => x.textContent)), ['#', 'Distance', 'Tid', 'm/s', 'Start', 'Type', 'Pause', 'Mellemtider']); ok('Passet har kolonnen Type');
 
   // Indstillinger: sprinttype
-  assert.deepStrictEqual(await s.$$eval('nav button', e => e.map(x => x.textContent)), ['Solo', 'Indtast', 'Passet', 'Indstillinger']); ok('ny fane Indstillinger');
+  assert.deepStrictEqual(await s.$$eval('nav button', e => e.map(x => x.textContent)), ['Solo', 'Indtast', 'Passet', 'Indstillinger', 'Program']); ok('fanerne: Solo, Indtast, Passet, Indstillinger og Program');
   assert.deepStrictEqual(await s.$$eval('.valgt-type', e => e.map(x => x.textContent)), ['Almindelig (fladt)', 'Almindelig (fladt)']); ok('Solo og Indtast viser sprinttypen: Almindelig (fladt)');
   await s.click('nav button[data-fane="indst"]');
   assert.deepStrictEqual(await s.$$eval('#st-type option', o => o.map(x => x.textContent)),
@@ -271,9 +271,33 @@ const assert = require('assert');
   raekker = await s.$$eval('#pas-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.innerText)));
   assert.deepStrictEqual(raekker[0].slice(0, 6), ['1', '30 m', '3,10 s', '9,68', 'Flyvende start (20 m tilløb)', 'Bakkesprint: 5,0° (8,7 %)']); ok('passet: ' + raekker[0].join(' | '));
 
+  // Program (0.4.0)
+  await s.click('nav button[data-fane="program"]');
+  assert.strictEqual(await s.$eval('#pr-dato-felt', e => e.offsetParent !== null), false); ok('program: konkurrencedato er skjult');
+  await s.click('#pr-lav');
+  assert.deepStrictEqual(await s.$$eval('#pr-fejl li', e => e.map(x => x.textContent)), ['Vælg niveau.', 'Vælg fokus.', 'Vælg periode.', 'Vælg træningsdage pr. uge (2-6).']); ok('program: manglende oplysninger afvises');
+  await s.selectOption('#pr-niveau', 'oevet'); await s.selectOption('#pr-fokus', 'acc'); await s.selectOption('#pr-periode', 'ned');
+  assert.strictEqual(await s.$eval('#pr-dato-felt', e => e.offsetParent !== null), true); ok('program: konkurrencedato vises ved nedtrapning');
+  await s.selectOption('#pr-periode', 'forb'); await s.selectOption('#pr-dage', '3');
+  await s.check('#pr-u-slaede'); await s.check('#pr-u-blok');
+  await s.click('#pr-lav');
+  assert.strictEqual(await s.textContent('#pr-fejl'), '');
+  const uger = await s.$$eval('#pr-plan .pr-uge', e => e.map(x => x.textContent));
+  assert.deepStrictEqual(uger, ['Uge 1', 'Uge 2', 'Uge 3', 'Uge 4 (let uge, ca. 40 % mindre volumen)']); ok('program: ' + uger.join(', '));
+  const foerste = await s.$eval('#pr-plan .pr-pas', e => e.innerText);
+  assert.ok(foerste.startsWith('Mandag: Hårdt sprintpas')); assert.ok(foerste.includes('Teknik i opvarmningen'));
+  assert.ok(foerste.includes('Acceleration: 5 × 30 m, pause 4 min. Blokstart. Maksimal (mindst 95 % af topfart).'), foerste);
+  assert.ok(foerste.includes('Slædetræk: 5 × 20 m, pause 4-5 min. Tungere belastning: mere end 10 % langsommere end uden slæde. Trepunktsstart. Maksimal indsats.'), foerste);
+  ok('program: første pas viser teknik, acceleration fra blok og slædetræk');
+  await s.reload(); await s.click('nav button[data-fane="program"]');
+  assert.strictEqual(await s.$$eval('#pr-plan .pr-pas', e => e.length), 12); assert.strictEqual(await s.inputValue('#pr-niveau'), 'oevet');
+  assert.strictEqual(await s.isChecked('#pr-u-slaede'), true); ok('program: forslaget og valgene er gemt efter genindlæsning');
+  const navBredde = await s.evaluate(() => [document.querySelector('nav').scrollWidth, document.querySelector('nav').clientWidth]);
+  assert.ok(navBredde[0] <= navBredde[1], JSON.stringify(navBredde)); ok('program: de fem faner passer i bredden');
+
   // Offline
   const cache = await s.evaluate(async () => { await navigator.serviceWorker.ready; return caches.keys(); });
-  assert.ok(cache.includes('sprint-0.3.4')); ok('offline-cache oprettet: ' + cache.join(','));
+  assert.ok(cache.includes('sprint-0.4.0')); ok('offline-cache oprettet: ' + cache.join(','));
 
   // Solo-siden passer i skærmen (0.3.3)
   for (const [w, h] of [[411, 914], [411, 870], [393, 851]]) {

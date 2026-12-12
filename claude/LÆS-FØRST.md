@@ -8,9 +8,9 @@ App til sprinttræning: tidtagning, træningsplanlægning og logbog, bygget i tr
 - Versionen står i `index.html` og i cache-navnet i `sw.js`.
 
 ## Filer (den fulde liste – lige nu 15 filer)
-- `index.html` – siden med de tre faner.
+- `index.html` – siden med fanerne (Solo, Indtast, Passet, Indstillinger, Program).
 - `style.css` – udseende.
-- `logik.js` – beregninger, kontrol, lagring, målpassage.
+- `logik.js` – beregninger, kontrol, lagring, målpassage og forslag til sprintprogram.
 - `app.js` – brugerflade, kamera, lyd og tidtagning.
 - `manifest.webmanifest` – gør det muligt at lægge appen på hjemmeskærmen.
 - `sw.js` – offline-cache.
@@ -38,3 +38,5 @@ Løb (nøgle `sprint.data`): `{ version: 1, pas: [ { id, start, loeb: [ { id, ti
 - `sprinttype` (fra 0.2.0): `{ type, ... }`, hvor type er almindelig, bakke, nedad, slaede, modstand, assisteret, vest eller kurve. Felter: `haeldning` (grader, negativ ved nedad), `kg`, `underlag`, `kropsvaegt`, `hjaelpemiddel`, `bane`, `radius`, `retning`. Løb fra før 0.2.0 har ingen sprinttype og vises som Almindelig.
 
 Indstillinger (nøgle `sprint.indstillinger`, fra 0.2.0): `{ sprinttype }` – gælder for alle nye løb, til den ændres.
+
+Programforslag (nøgle `sprint.program`, fra 0.4.0): `{ valg: { niveau, fokus, periode, dage, udstyr: { slaede, bakke, blok, bane }, konkurrencedato? }, lavet: 'ÅÅÅÅ-MM-DD', uger: [ { nr, overskrift, let, pas: [ { dag, type: haard|tempo|teknik, titel, opvarmning?, dele: [ { oevelse, distance, gentagelser, serier?, tilloeb?, pause?, seriePause?, intensitet?, starttype?, belastning?, fokus? } ] } ] } ] }` – det seneste forslag; erstattes, når der laves et nyt.

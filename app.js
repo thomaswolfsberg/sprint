@@ -526,6 +526,89 @@
     $('solo-afbryd').disabled = true;
   });
 
+  // ---- Program: forslag til sprintprogram ----
+  fyldValg('pr-niveau', L.NIVEAUER);
+  fyldValg('pr-fokus', L.FOKUSER);
+  fyldValg('pr-periode', L.PERIODER);
+  fyldValg('pr-dage', ['2', '3', '4', '5', '6']);
+  L.UDSTYR.forEach(function (u) {
+    var lab = document.createElement('label');
+    lab.className = 'afkryds';
+    lab.innerHTML = '<input type="checkbox" id="pr-u-' + u.id + '"><span></span>';
+    lab.querySelector('span').textContent = u.navn;
+    $('pr-udstyr').appendChild(lab);
+  });
+  // Konkurrencedatoen vises kun ved nedtrapning.
+  function visDatoFelt() { $('pr-dato-felt').style.display = $('pr-periode').value === 'ned' ? 'block' : 'none'; }
+  $('pr-periode').addEventListener('change', visDatoFelt);
+  function idagTekst() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function visPlan(p) {
+    var ud = $('pr-plan');
+    ud.innerHTML = '';
+    if (!p) return;
+    if (!p.uger.length) {
+      var ingen = document.createElement('p');
+      ingen.className = 'status';
+      ingen.textContent = 'Der er ingen træningsdage før konkurrencen med det valgte antal dage pr. uge.';
+      ud.appendChild(ingen);
+      return;
+    }
+    p.uger.forEach(function (u) {
+      var h = document.createElement('h3');
+      h.className = 'pr-uge';
+      h.textContent = u.overskrift;
+      ud.appendChild(h);
+      u.pas.forEach(function (pas) {
+        var kort = document.createElement('div');
+        kort.className = 'pr-pas';
+        var h4 = document.createElement('h4');
+        h4.textContent = pas.dag + ': ' + pas.titel;
+        kort.appendChild(h4);
+        function liste(overskrift, dele) {
+          if (overskrift) { var pp = document.createElement('p'); pp.textContent = overskrift; kort.appendChild(pp); }
+          var ul = document.createElement('ul');
+          dele.forEach(function (d) { var li = document.createElement('li'); li.textContent = L.beskrivDel(d); ul.appendChild(li); });
+          kort.appendChild(ul);
+        }
+        if (pas.opvarmning) liste('Teknik i opvarmningen', pas.opvarmning);
+        liste(pas.opvarmning ? 'Sprint' : '', pas.dele);
+        ud.appendChild(kort);
+      });
+    });
+  }
+  // Det gemte forslag og de valgte oplysninger vises igen.
+  function visPlanIgen() {
+    var p = L.hentProgram(lager);
+    if (!p) return;
+    var v = p.valg || {};
+    $('pr-niveau').value = v.niveau || '';
+    $('pr-fokus').value = v.fokus || '';
+    $('pr-periode').value = v.periode || '';
+    $('pr-dato').value = v.konkurrencedato || '';
+    $('pr-dage').value = v.dage ? String(v.dage) : '';
+    L.UDSTYR.forEach(function (u) { $('pr-u-' + u.id).checked = !!(v.udstyr && v.udstyr[u.id]); });
+    visDatoFelt();
+    visPlan(p);
+  }
+  visPlanIgen();
+  $('pr-lav').addEventListener('click', function () {
+    var udstyr = {};
+    L.UDSTYR.forEach(function (u) { udstyr[u.id] = $('pr-u-' + u.id).checked; });
+    var v = { niveau: $('pr-niveau').value, fokus: $('pr-fokus').value, periode: $('pr-periode').value,
+      dage: Number($('pr-dage').value), udstyr: udstyr };
+    if (v.periode === 'ned') v.konkurrencedato = $('pr-dato').value;
+    var idag = idagTekst();
+    var fejl = L.kontrollerProgramValg(v, idag);
+    visFejl('pr-fejl', fejl);
+    if (fejl.length) return;
+    var p = L.lavProgram(v, idag);
+    L.gemProgram(lager, p);
+    visPlan(p);
+  });
+
   // ---- Offline ----
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');

@@ -60,3 +60,12 @@ th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #333; 
 .vindue-indhold .stor-tid { font-size: 3rem; font-weight: bold; margin: .2rem 0 0; }
 .vindue-indhold .fart { font-size: 1.3rem; color: #ccc; margin: 0 0 .6rem; }
 .valgt-type { margin: 0 0 .6rem; color: #ddd; }
+/* Program: afkrydsning for udstyr og visning af planen */
+.afkryds { display: flex; align-items: center; gap: .6rem; margin: .5rem 0; color: #ddd; font-size: 1rem; }
+.afkryds input { display: inline-block; width: 1.4rem; height: 1.4rem; margin: 0; }
+.pr-uge { margin: 1.2rem 0 .4rem; font-size: 1.15rem; }
+.pr-pas { background: #1c1c1c; border: 1px solid #333; border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; }
+.pr-pas h4 { margin: 0 0 .3rem; font-size: 1rem; }
+.pr-pas p { margin: .4rem 0 .2rem; color: #aaa; font-size: .85rem; }
+.pr-pas ul { margin: .2rem 0; padding-left: 1.1rem; }
+.pr-pas li { margin: .25rem 0; font-size: .95rem; }
